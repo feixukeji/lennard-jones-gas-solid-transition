@@ -1,0 +1,1219 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[margin=1.04in,headheight=14pt]{geometry}
+\usepackage{microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{sea}{RGB}{0,91,102}
+\definecolor{rust}{RGB}{164,63,21}
+\definecolor{ink}{RGB}{38,61,108}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea]{hyperref}
+\hypersetup{pdftitle={The low-temperature gas-solid transition of the two-dimensional Lennard-Jones system},pdfauthor={Xulei Sun}}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\A}{A_2}
+\newcommand{\Latt}{\mathcal L}
+\newcommand{\dd}{\,d}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\slack}{\mathfrak p}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\gain}{\kappa_*}
+\newcommand{\diff}{\mathcal D}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\K}{K_*}
+\newcommand{\br}{\mathcal B}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\zen}[1]{\href{https://doi.org/10.5281/zenodo.#1}{Zenodo #1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\bfseries The low-temperature gas--solid transition of the\\ two-dimensional Lennard-Jones system}
+\author{Xulei Sun\\[2pt]\normalsize Yale University \quad \texttt{xulei.sun@yale.edu}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For classical point particles in the plane with pair potential $r^{-12}-2r^{-6}$, we prove a first-order gas--solid transition at every sufficiently low positive temperature. As the chemical potential increases, the density jumps from a dilute gas to a phase in which a typical particle sees a nearly triangular crystal. As the temperature tends to zero, the two densities tend to zero and the ground-state density, respectively. The same result holds for the $(12,n)$ potentials with $3<n\le3.22$. The solid is characterized by local crystallization.
+
+We prove positivity of the zero-temperature constant in a previous reduction of the transition problem. For $(12,6)$ a finite-measure inequality gives a lower bound of $1.11243$ per unit length for the free surface. A construction with two grain boundaries gives an upper bound of $1.11215$ for the mean cost of joining crystals. The proof uses interval arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+At every sufficiently low temperature the two-dimensional Lennard-Jones system with interaction $r^{-12}-2r^{-6}$ has a chemical potential at which the pressure has distinct left and right derivatives. At that chemical potential, two extremal Gibbs states coexist with densities separated by a jump. One is a gas of density tending to zero. In the other, the density tends to that of the optimal triangular lattice, and the fraction of particles that fail any fixed local test for this lattice tends to zero. We use \emph{solid} in this sense. We obtain neither a statement about long-range orientational order nor an explicit threshold temperature. These conclusions also hold when the attractive exponent is in $(3,3.22]$, with the normalization below.
+
+\subsection{The transition}
+Put $T=1/\beta$, and let
+\[
+ V_n(r)=\frac{n r^{-12}-12r^{-n}}{12-n},\qquad
+ E(X)=\sum_{\{x,y\}\subset X}V_n(|x-y|).
+\]
+We sum over unordered pairs of distinct particles. There is no cutoff. Write
+\[
+ \A=\Z(1,0)+\Z(1/2,\sqrt3/2),\qquad
+ Z(s)=\sum_{v\in\A\setminus\{0\}}|v|^{-s}\quad(s>2).
+\]
+The lattice spacing $a$, energy per particle $e$, and density $\rho_0$ are
+\begin{equation}\label{data}
+ a=\left(\frac{Z(12)}{Z(n)}\right)^{1/(12-n)},\qquad
+ e=-\tfrac12 a^{-n}Z(n),\qquad \rho_0=\rho/a^2,\qquad \rho=2/\sqrt3 .
+\end{equation}
+Indeed the energy per particle of $a\A$ is stationary in $a$ at this value. Write $L_0=a\A$. With the spatial measure for $N$ particles normalized by $1/N!$, the pressure is
+\[
+ p(\beta,\mu)=\lim_{\Lambda\uparrow\R^2}
+ \frac1{\beta|\Lambda|}\log\sum_{N\ge0}\frac1{N!}
+ \int_{\Lambda^N}e^{\beta\mu N-\beta E(\{x_1,\ldots,x_N\})}\dd x_1\cdots\dd x_N
+\]
+along squares. We use tempered Gibbs states in the sense of Ruelle \cite{Ruelle}. In a bounded region their conditional density has the same weight, with interactions with the exterior added to $E$. Temperedness requires an almost sure bound on the averages of the squared unit-cell counts over expanding centered squares. Density means expected count per unit area. The states are translation invariant in this setting \cite[\S15.2]{LT}.
+
+To specify the location of the transition put
+\begin{align*}
+ D(q)&=\sum_{v\in L_0\setminus\{0\}}(1-\cos(q\cdot v))\nabla^2 V_n(|v|),\\
+ \vartheta&=-\log(2\pi)+\frac1{2|\mathcal F|}\int_{\mathcal F}\log\det D(q)\dd q,\qquad
+ \mu^*=e+T\log\beta+T\vartheta .
+\end{align*}
+Here the Hessian is in the two spatial coordinates and $\mathcal F$ is a fundamental cell of the reciprocal lattice with $q\cdot v\in2\pi\Z$. The integral is finite \cite[Eq.~(1.2) and Lemma 4.1]{LT}.
+
+\begin{theorem}\label{main}
+Let $n=6$ or $3<n\le3.22$. For every $0<\epsilon<1/4$ there is a finite $\beta_0(n,\epsilon)$ such that for every $\beta\ge\beta_0$ there is a $\mu_c$ satisfying
+\begin{equation}\label{jump}
+ |\mu_c-\mu^*|\le T,\quad
+ \partial_\mu^- p(\beta,\mu_c)\le\epsilon,\quad
+ (1-\epsilon)\rho_0\le\partial_\mu^+ p(\beta,\mu_c)\le(1+\epsilon)\rho_0 .
+\end{equation}
+At $(\beta,\mu_c)$ there are extremal tempered Gibbs states with densities in $[0,\epsilon]$ and $[(1-\epsilon)\rho_0,(1+\epsilon)\rho_0]$, respectively. Every extremal tempered Gibbs state there has density at most $\epsilon$ or at least $(1-\epsilon)\rho_0$.
+\end{theorem}
+
+Here is the local assertion in detail. For fixed $R>0$ and $0<\eta\le a/4$, a particle $x$ in $X$ passes the test if, for some rotation $O$, each $v\in L_0$ with $|v|\le R+a$ can be assigned a particle within $\eta$ of $x+Ov$, and the assigned particles include every particle within $R$ of $x$. These assignments are injective. The extra collar avoids ambiguity when $R$ is a shell radius. By \cite[Lemma 15.4]{LT}, for all sufficiently large $\beta$, all $|\mu-\mu^*|\le T$ and every tempered Gibbs state, the mean number of failures per unit area is at most $10 C_n(R,\eta)T$, where $C_n$ is a local crystallization constant as in Section~\ref{inputs}. Dividing by the density gives the probability of failure at a typical particle in the dense phase.
+
+\subsection{Why compare two interfaces?}
+A low-temperature expansion of the pressure can put the density change in a small interval of chemical potentials. A continuous change across a still smaller interval would give the same expansion. To prove a jump one needs control of large droplets at fixed temperature. The bulk term of a droplet grows like its area, so even a small error per particle can overwhelm the cost of its boundary.
+
+The reduction in \cite[Part III, \S\S16--18]{LT} compares pieces of the dense phase with the \emph{exact} pressure. Its remaining hypothesis concerns a flat portion of a boundary at zero temperature. Suppose the lower half of a large disc is nearly filled and the upper half is nearly empty. Fill the vacuum with a perfect crystal, fixing that crystal near the upper semicircle and keeping the old particles near the lower semicircle. Allow rearrangement in the interior. How much of the old excess energy is saved, per unit diameter, after correcting for the new outer arc? The orientation and translation of the added crystal are averaged. The least limiting gain is $\gain(n)$. Section~\ref{inputs} gives the precise definition. The new estimates are
+\begin{equation}\label{goals}
+ \boxed{\ \gain(6)>0.00028,\qquad \gain(n)>0.0646\quad(3.03\le n\le3.22).\ }
+\end{equation}
+The earlier bound $\gain(n)\ge4$ for $3<n\le3.03$ completes the interval.
+
+We cut horizontally well inside the lower half. If the gain is small, the excess energy in the interior grows at most linearly in the diameter. Local crystallization then makes a typical cut look, on each fixed scale, like a cut through a full lattice. Its orientation can vary along the cut. The old part above it contains the surface whose energy we need to estimate. We subtract the cost of the artificial lower edge from this part and make the same subtraction in the comparison configuration. The difference bounds the gain from below. This argument needs no existence theorem for a limiting surface tension or grain-boundary tension.
+
+\paragraph{A lower bound without a surface ansatz.}
+One would expect a low-energy surface to consist mostly of crystal faces. The bulk estimate alone allows a whole layer of defective particles, enough to change the answer. Instead we smooth the counting measure to a density $f$ that is exactly constant on a full lattice. Averaged over vertical lines, $f$ must fall from this value to nearly zero. The cost of the fall follows by integrating
+\[
+ (-\partial_2 f)_+\,\Phi(f),\qquad \Phi(v)=\frac{C}{2d}(d-v)_+^2 .
+\]
+To get this expression from the energy we use two parts of a sharp Fourier lower bound. Its positive quadratic form controls the difference between a sample at a particle and the density at a displaced point. We weight each displacement by the positive part of the downward derivative of the smoothing kernel. The remaining part of the energy is a sum of nonnegative pair terms. For each pair it pays for the worst possible choice of two sampling weights, a minimum at one of four corners of a rectangle. This gives an inequality for finite measures before we make any assumptions about a surface. A gradually decreasing weight below the cut removes the artificial edge from the quadratic form.
+
+\paragraph{An upper bound for a continuum of rotations.}
+There is a useful freedom in the comparison configuration. We may insert a third crystal between the two given ones. Choose its orientation so that the first two lattices have a common period along a suitable line. The large part of the rotation can now be made with periodically repeated coordinates. We choose between two such directions to form a broken line with horizontal mean tangent. A second boundary, with a small residual rotation, is made by shifting columns and spreading the shift over many rows away from the ends of a period. For this boundary we integrate estimates for the change of each bond. The second construction is uniform even when the distance between successive changes of registry goes to infinity. Far from either boundary, a slowly varying displacement restores any prescribed translation at vanishing cost.
+
+For $(12,6)$ the resulting upper bound, averaged over the new crystal, is $1.11215$ for \emph{every} orientation at the cut. The surface lower bound is greater than $1.11243$. Both numbers are in physical units. The difference of $0.00028$ survives both sources of error. The geometric errors vanish in the successive limits, and the numerical bounds already include rounding and truncation errors. In particular the verification bounds the multipliers between their zeros, the pair terms in every direction, the tails of infinite sums and the variation between angle samples. Sections~\ref{surface}--\ref{average} prove this comparison, with the kernel verification in the appendices. For the longer tails in Section~\ref{range} a one-dimensional nonlocal quadratic form gives a larger surface cost, and a rigid upper lattice suffices.
+
+
+\subsection{Related results}
+Continuum coexistence has several distinct mechanisms. Ruelle \cite{WR} used the symmetry of a two-species model. Lebowitz, Mazel and Presutti \cite{LMP} proved liquid--vapor coexistence with attractive two-body and repulsive four-body Kac interactions. He, Jauslin, Lebowitz and Peled \cite{HJLP} proved a transition for a modified Kac pair potential using a partition into cubes. A recent preprint \cite{Kac} proposes a proof of density coexistence for hard disks and spheres with a smooth attractive Kac interaction of sufficiently long finite range at fixed low temperature. Bowen, Lyons, Radin and Winkler \cite{BLRW} detected a fluid--solid transition by an order parameter for hard molecules of a special shape. For hard disks at high fugacity, \cite{HD} addresses breaking of rotational symmetry. The issue here is a density discontinuity for a fixed isotropic interaction with a soft repulsive core and an algebraic tail.
+
+For the planar Lennard-Jones potential Colbrook \cite{Col} obtained the sharp bulk energy by Fourier interpolation. Other treatments of stability and local order at zero temperature include \cite{Er,FC,PC}. Sun and Hu \cite[Theorems 1.2--1.5]{SH} give sharp minorants and local crystallization for all real exponent pairs $m>n>2$, and surface excess of order $\sqrt N$ for $n>3$. Their exponential defect estimates hold on compact subintervals of $e<\mu<\infty$, whereas $\mu_c$ tends to $e$. The reduction, the result through $3.03$ and numerical estimates for the $(12,6)$ problem are in \cite[Theorems 1.9--1.11 and \S21]{LT}. The step here is to bound the gain for unrestricted windows tightly enough to prove its sign.
+
+Several recent works quantify surface and grain-boundary costs. Reference \cite{FC} gives shell-by-shell lower bounds for triangular patches. Qiu, Li, Li and Chen \cite{QLLC} study single-crystal selection and the Wulff shape for free minimizers. They bound the interior energy cost of variation of the sixfold orientation. Qiu \cite{orientation} determines the geometric cost needed to offset savings at the exterior surface. For the planar Lennard-Jones cell problem, Qiu \cite[Theorems A and F, Part IV]{Qiu} gives both upper bounds and an unrestricted lower bound on the inradius of the relaxed Wulff body, as well as sharper estimates for surfaces with restrictions on bond changes or displacements. Our comparison must allow arbitrary defects in the original surface and use the same cut in the old and new configurations.
+
+The sharp-interface theory of Friedrich, Kreutz and Schmidt \cite{FKS} treats free surfaces and grain boundaries for sticky disks. In semidiscrete dislocation models, see \cite{GFS,ST} for the small-angle energy and constructions at the Read--Shockley scale. We need an absolute bound in the original pair energy, averaged over the whole range of relative angles.
+
+\section{The window problem and the bulk estimates}\label{inputs}
+\subsection{The zero-temperature reduction}
+We give the definition in physical coordinates \cite[\S15.1 and Eqs.~(17.1)--(17.2)]{LT}. Write $B_R$ for the open disc about zero of radius $R$, $H^-=\{x_2<0\}$, $H^+=\{x_2>1\}$, and $\delta(X)=E(X)-e\#X$. For $0<\tau<1/2$, the class $\mathcal X_{R,\tau}$ consists of finite $X\subset B_R$ with
+\begin{align}
+ &\#(X\cap B_1(z))\le\mathsf N\quad\text{for all }z,\tag{X1}\\
+ &\#(X\cap H^+)\le\tau R^2,\tag{X2}\\
+ &|\{x\in B_R\cap H^-:\dist(x,X)>1\}|\le\tau R^2.\tag{X3}
+\end{align}
+Here $\mathsf N$ is a fixed occupancy bound. For the reduction, take half-open square cells of side $b=1/m$ with $m\ge4$ integral, $Q=[0,b)^2$, and choose $m$ large enough that
+\[
+ V_n(\sqrt2 b)\ge40\left(1+\sum_{z\in b\Z^2\setminus\{0\}}(1+|z|)
+ \sup_{x\in Q,\,y\in Q+z}(-V_n(|x-y|))_+\right).
+\]
+Take $\mathsf N$ at least the maximum number of cells met by a unit disc. Our estimates work for any fixed finite bound. Write $dg$ for uniform rotation followed by uniform translation modulo the rotated lattice, a probability measure. For a given $X$ define
+\begin{align*}
+ \mathcal Z_g&=\{Z\subset B_R\text{ finite}:
+ Z\setminus B_{(1-\tau)R}=((X\cap H^-)\cup(gL_0\cap H^+\cap B_R))\setminus B_{(1-\tau)R}\},\\
+ \br_g&=\tfrac12\sum_{y\in gL_0\cap H^+\cap B_R}\sum_{y'\in gL_0\setminus B_R} V_n(|y-y'|).
+\end{align*}
+The outer arc correction $\br_g$ is negative or zero. Set
+\begin{equation}\label{window}
+ \begin{split}
+ k_{R,\tau}(X)&=\frac1{2R}\left(\delta(X)-
+ \int\left[\inf_{Z\in\mathcal Z_g}\delta(Z)+\br_g\right]dg\right),\\
+ \gain(n)&=\sup_{0<\tau<1/2}\liminf_{R\to\infty}
+                 \inf_{X\in\mathcal X_{R,\tau}} k_{R,\tau}(X).
+ \end{split}
+\end{equation}
+Decreasing $\tau$ shrinks the class of inputs and enlarges the class of replacements. Thus the supremum is the limit as $\tau\downarrow0$.
+
+\begin{theorem}[{\cite[Theorems 1.9, 1.10 and 1.11(a)]{LT}}]\label{red}
+For $3<n<12$, if $\gain(n)>0$, all the conclusions of Theorem~\ref{main}, with the same quantifiers in $\epsilon,\beta,\mu_c$, hold for $V_n$. For $3<n\le3.03$ one has $\gain(n)\ge4$.
+\end{theorem}
+
+\subsection{Lattice units and the minorant}
+From now on we divide positions by $a$. Thus $R=ar$ in \eqref{window}, and the lines defining $H^\pm$ are at $0$ and $1/a$. We use the same letters for rescaled sets and energies, and put $k(X)=k_{ar,\tau}(aX)$. The energy kernel is
+\[
+ U_n(x)=V_n(a|x|)=p_n|x|^{-12}-l_n|x|^{-n},\qquad
+ p_n=\frac{n a^{-12}}{12-n},\qquad l_n=\frac{12a^{-n}}{12-n}.
+\]
+A cost per unit of rescaled length is divided by $a$ to give a physical cost. We write $U=U_n$, $W_f(A,B)=\sum_{x\in A,y\in B}f(x-y)$, $W=W_U$, extending the notation to weighted sums. In particular, for $T$ a finite part of a full lattice $\Latt=g\A$,
+\begin{equation}\label{broken}
+ \delta(T)=-\tfrac12 W(T,\Latt\setminus T),
+\end{equation}
+by summing the full-lattice energy $e$ at each point. All nonzero lattice bonds have negative energy, since $(n/12)^{1/(12-n)}<a<1$ \cite[Lemma 15.1]{LT}.
+
+Use $\widehat f(k)=\int e^{-ik\cdot x}f(x)\dd x$ and
+$\Psi_H(\lambda)=(2\pi)^{-2}\int H(k)|\widehat\lambda(k)|^2\dd k$. A set also denotes its counting measure. Put $\K=4\pi/\sqrt3$, the shortest reciprocal length in these units.
+
+\begin{theorem}[Bulk estimates used below]\label{bulk}
+For real $m>n>2$ replace $12$ by $m$ in $V_n,a,e,U_n$. There is a continuous radial $h\in L^1(\R^2)$, with $H=\widehat h\in L^1$, such that
+\[
+ h\le U\ (x\ne0),\quad H\ge0,\quad h(0)=-2e,\quad H(0)=0,\quad
+ |h(x)|\le C(1+|x|)^{-n}.
+\]
+One has $h(v)=U(v)$ on $\A\setminus\{0\}$, $H=0$ on $\A^*$ and $\sum_{v\in\A}h(z-v)=0$ for every $z$. Equality $h(x)=U(x)$ requires $|x|^2$ integral and $H(k)=0$ requires $|k|^2/\K^2$ integral. For every finite configuration of distinct points,
+\begin{equation}\label{excess}
+ \delta(X)=\tfrac12\Psi_H(X)+\sum_{\{x,y\}\subset X}\slack(x-y),
+ \qquad \slack=U-h\ge0 .
+\end{equation}
+For nonempty finite sets $\delta(X)>0$, and $\min_{\#X=N}E(X)/N\to e$. With the test of Section~1 in physical units, the number of failures in any finite set is at most $C_n(R,\eta)\delta(X)$, with $C_n(R,\eta)=O_{m,n}(R^6\eta^{-2})$ for $R\ge a$. For $(12,6)$ one may take
+\[
+ (1+(1+2.1\,j)^2)(4.01\cdot10^7+3t^{-2}),\quad
+ j=\left\lceil\frac{2(R+a)}{\sqrt3a}\right\rceil,\quad
+ t=\min\{1/50,\eta/(11aj^2)\}.
+\]
+\end{theorem}
+These are \cite[Definition 1.1, Theorems 1.2, 1.3(a), 1.4, \S2.2 and Lemma 2.1, case (F)]{SH}. The identity also follows by expanding the quadratic form using Fourier inversion. For $(12,6)$ we use the particular function of \cite[Proposition 4.2]{SH}, specified with the bounds required here in Appendix~\ref{minor}. The inequality $|h|\le h(0)$ follows from $H\ge0$.
+
+\section{A cut through the lower crystal}\label{cut}
+Let $w=\tau^{1/3}r$, $r'=(1-2\tau)r$, and let $s$ be uniform on $[w,2w]$. Denote expectation over $s$ by angle brackets. Put
+\begin{align*}
+ A'&=B_r\cap\{|x|\ge r',\ x_2<0\},&
+ A_s&=A'\cup(B_r\cap\{x_2<-s\}),\\
+ X_-&=X\cap A_s,& Y&=X\setminus X_- .
+\end{align*}
+Following the cut in \cite[\S19.3]{LT}, retain $X_-$, including the two ends of the lower rim. We use the bounded minorant to count bonds across the cut. Define
+\begin{align}
+ S_X&=\frac1{2ar}\av{\delta(Y)+\tfrac12 W_h(X_-,Y)},\label{surfdef}\\
+ C_X&=\frac1{2ar}\av{\int\left[\inf_{Z\in\mathcal Z_g}\delta(Z)+\br_g\right]dg
+               -\delta(X_-)-\tfrac12 W_h(X_-,Y)}.\label{costdef}
+\end{align}
+Since $W(X_-,Y)\ge W_h(X_-,Y)$, subtraction gives
+\begin{equation}\label{compare}
+                       k(X)\ge S_X-C_X .
+\end{equation}
+For example, if there were a full lattice in place of $X$, the missing lower neighbors would contribute $-W_h(X_-,Y)/2$ to the excess of the upper piece by \eqref{broken}. This explains the half sum in \eqref{surfdef}. In \eqref{costdef} the same correction accounts for the cut through the retained lattice.
+
+\begin{figure}[ht]
+ \centering\input{figures/cut.tex}
+ \caption{The lower part $X_-$ is retained. The dark line marks the central part of the cut. The density is tested in the rectangle above it, with a tapered continuation of depth $M$ below. Only the two arcs of the outer annulus prescribe the replacement. Vertical distances are exaggerated.}\label{figcut}
+\end{figure}
+
+It suffices to work with $k(X)\le100$. Unless specified otherwise, $o(r)$ below means that the limsup of the absolute error divided by $r$, uniformly on these windows, tends to zero as first $r\to\infty$ and then $\tau\downarrow0$. We may argue along any sequence $\tau\downarrow0$, $r\to\infty$ with $\tau r\to\infty$ when the estimates permit it. More generally we take $r$ sufficiently large at each fixed $\tau$ to realize the inner limits. In particular, a term $O(r^2(\tau r)^{2-n})$ is $o(r)$ in the prescribed order.
+
+\subsection{Local law at the cut}\label{typical}
+We record a counting bound. If two point sets have bounded counts in unit discs, and $|f(z)|\le C(1+|z|)^{-n}$, bonds of length at least $N\ge1$ meeting a curve of length $l$ contribute at most $C'(l+1)N^{3-n}$ in absolute value. Indeed cover the curve by $O(l+1)$ unit squares. For length in $[j,j+1)$, a first endpoint at distance $d$ from the square center leaves a sector of an annulus with arc length $O(1+j/(1+d))$ for the second endpoint. Covering by unit discs and summing for $d\le j+3$ gives $O((j+1)^2)$ pairs per square. Sum over $j$ as in \cite[Lemma 15.2]{LT}. The estimate with no length restriction holds with $N=1$ and an adjusted constant. We use it for $h$, $U^-$, and $U$ on separated sets. For one fixed endpoint the tail beyond $N$ is $O(N^{2-n})$.
+
+\begin{lemma}\label{typ}
+For $k(X)\le100$ one has $\delta(X\setminus A')=O(r)$. Choose $u$ uniformly in $[-r+2w,r-2w]$, independently of $s$. Every subsequential local limit of $X-(u,-s)$ is a mixture of full triangular lattices. Conditional on the orientation the translation is uniform modulo the lattice. The same holds with $2w$ replaced by $w$ in the horizontal interval.
+\end{lemma}
+\begin{proof}
+Keep $X\cap A'$ and replace the rest by the prescribed lattice in the part of $B_r$ at distance greater than $1/a$ from $A'$. For small $\tau$ and large $r$ this agrees with the annulus prescription. Its lattice excess is $O(r)$ by \eqref{broken} and the counting bound, since the boundary consists of a bounded number of arcs and segments of total length $O(r)$. Interactions with the retained points and the outer correction are nonpositive. In the original window the negative part of the interaction across $\partial A'$ is $O(r)$. Comparing with \eqref{window} proves $2ar k(X)\ge\delta(X\setminus A')-O(r)$.
+
+For any fixed test radius and tolerance there are thus $O(r)$ defective particles in $X\setminus A'$. The band $|x_1|\le r-w$, $-3w\le x_2\le-w/2$ lies a diverging distance inside $B_{r'}$ for small $\tau$. Except on area $O(\tau r^2)$, (X3) gives a particle within $1/a$. A fixed enlargement of the defective points costs area $O(r)$. Both exceptional areas divided by $rw$ tend to zero. Taking arbitrarily large fixed test radii and small tolerances proves the support assertion. More precisely, (X1) gives compactness in the local vague topology of counting measures allowing multiplicities. On any fixed disc the regularity test at the nearby particle gives convergence, up to rotations and translations, to a full lattice as the tolerance tends to zero. The set of such lattices is compact. Any fixed translation of the sampling rectangle changes a vanishing proportion of its area. Invariance of the limit under translations, which preserve orientation, gives Haar measure on the translation torus conditionally on orientation.
+\end{proof}
+
+Write $\nu$ for the orientation law in such a limit, taking angles of a nearest-neighbor row relative to the horizontal, modulo $\pi/3$. The lattice law has intensity $\rho$. The lemma also gives convergence of bounded local counts and sums whose discontinuities have probability zero under that law. In particular no fixed line contains a point almost surely. For a strip of fixed thickness at the cut, integrating over its horizontal coordinate and averaging over $s$ gives precisely this area sampling, up to bounded shifts. Particle sums follow by counting in a unit horizontal interval and integrating its origin. Equivalently, a defective particle has probability $O(1/w)$ of meeting such a strip. These facts apply after bounded shifts of the observations. For a uniformly continuous kernel with summable tails the convergence is uniform on compact sets of shifts, by truncation and a finite net.
+
+Put $e_2=(0,1)$, and write $O_\theta$ for rotation through $\theta$. In units of rescaled length let
+\begin{equation}\label{cutsum}
+ i(\theta)=\frac{\rho}{2}\sum_{v\in\A\setminus\{0\}}|U(v)|\,|e_2\cdot O_\theta v|,
+ \qquad \bar i=\frac\rho\pi(l_n Z(n-1)-p_n Z(11)),\quad i_*=\max i .
+\end{equation}
+Along the subsequence of the lemma,
+\begin{equation}\label{lowercut}
+ (2r)^{-1}\av{W_h(X_-,Y)}\longrightarrow-\int i(\theta)\dd\nu(\theta).
+\end{equation}
+Indeed for bounded bond length one may count by the horizontal projection of the lower endpoint. The cut outside the central interval has length $O(w+1)$, including the end arcs above $-s$. The local law applies in the center, using a continuous length cutoff. A lattice bond $O_\theta v$ directed upwards crosses from a strip of width $e_2\cdot O_\theta v$. Translation averaging gives $\rho$ times this width per unit length, and $h(v)=U(v)$. Pairing opposite directions gives \eqref{cutsum}. The counting bound removes the cutoff. Averaging $|\cos|$ gives the displayed $\bar i$ for uniform orientation.
+
+
+\subsection{Removing the lower edge}
+Give each particle in $Y$ weight one. Give a particle of $X_-$ weight
+\[
+ \lambda_x=\one_{\{|x_1|\le r-w,\,x_2<-s\}}\left(1+\frac{x_2+s}{M}\right)_+,
+ \qquad M\ge2 .
+\]
+Write $\lambda$ for the resulting measure on $X_-$ and extend the weights by zero. From here on $\mu=Y+\lambda$ denotes a measure. Write $o_*(r)$ when $M\to\infty$ is taken after the two window limits.
+
+\begin{lemma}\label{taper}
+For $n>3$,
+\begin{equation}\label{tap}
+ 2ar S_X=\av{\tfrac12\Psi_H(\mu)+\sum_{\{x,y\}\subset Y}\slack(x-y)}+o_*(r).
+\end{equation}
+\end{lemma}
+\begin{proof}
+In $W_h(X_-,Y)$, replacing $X_-$ by $\lambda$ costs $o_*(r)$. Up to length $N$ the change is $O(rN/M)$ in the center and $O_N(w+1)$ at the ends. The remaining tail is $O(rN^{3-n})$. The same argument works with squared weights. By Fourier inversion and symmetry,
+\[
+ \Psi_H(\lambda)=\sum_{x\in X}\lambda_x^2(h*X)(x)
+       -\tfrac12\sum_{x,x'\in X}h(x-x')(\lambda_x-\lambda_{x'})^2 .
+\]
+The first term averages to $o(r)$ for fixed $M$, by Lemma~\ref{typ}, truncation, and the zero lattice sum. The crossing part of the second term, including its sign, is $-W_h(X_-,Y)+o_*(r)$. For two points below the cut with $|x_1|,|x'_1|\le r-w$, the squared difference is at most $\min(1,|x-x'|^2/M^2)$. Indeed the portion of $A'$ there lies below the taper. At least one endpoint must be in its support. Thus the absolute contribution is bounded by
+\[
+ CrM\sum_{j\ge0}(1+j)^{1-n}\min(1,(j+1)^2/M^2)=o_M(1)r.
+\]
+After division by $r$, dominated convergence uses $(1+j)^{2-n}$ as majorant. Across the two vertical ends the cost is $O((M+1)\sum_{j\ge0}(1+j)^{2-n})$ by grouping the first endpoint by distance to the end. Expanding $\Psi_H(Y+\lambda)$ and using \eqref{excess} now leaves exactly the half sum in \eqref{surfdef}.
+\end{proof}
+
+\subsection{Boundary values of a smoothed density}\label{ends}
+We will twice use a nonnegative $C^1$ kernel $\psi$ of integral one, with $\psi,\nabla\psi=O((1+|x|)^{-5})$ and $\widehat\psi=0$ on $|k|\ge\K$. Periodizing the absolutely convergent sum gives $\psi*\Latt=\rho$ on every full lattice, by its Fourier coefficients. Let
+\[
+ f=\psi*\mu,\qquad \Sigma_s=[-r+2w,r-2w]\times[-s,w].
+\]
+On every fixed-width band at the bottom of $\Sigma_s$ the integral of $|f-\rho|$ is $o_*(r)$ in cut average. The same holds for sums at particles there, uniformly for bounded displacements of the observation point. Indeed truncate the convolution at a fixed large radius. In the truncated ball the taper changes weights by $O(1/M)$, with a constant depending on the fixed widths and radius. Apply Lemma~\ref{typ} and use (X1) to bound the discarded tails uniformly. At the top, average a height $h$ uniformly over $[w/4,w/2]$. On any fixed-width band about $h$ the averaged integral of $f$ in the central interval is $o(r)$. The particles above $1/a$ contribute $O(\tau r^2/w)$ by (X2) and $\int\psi=1$. For the others use (X1) and the distance at least $w/4-O(1)$.
+
+For later use, if $m\ge0$ has the same decay bound as $\psi$, and $\Phi$ is bounded and Lipschitz on $[0,\infty)$ with $\Phi(\rho)=0$, then
+\begin{equation}\label{leak}
+ \av{\int_{\Sigma_s}(m*\lambda)|\Phi(f)|}=o_*(r).
+\end{equation}
+The contribution from depths greater than $N$ divided by $r$ is bounded by $C\sum_{j\ge N-1}\int_{|y|\ge j}m(y)\dd y$, by counting particles in unit layers. From depths at most $N$ into heights greater than $N'$ above the cut it is bounded by $C(N+1)\int_{|y|\ge N'}m(y)\dd y$. In the remaining fixed band use the uniform bound on $m*\lambda$ and the bottom estimate. Then let $N'$ and $N$ tend to infinity in that order.
+
+\section{A lower bound for the free surface}\label{surface}
+Through Section~\ref{average} we take $n=6$. The inequality in this section applies to arbitrary finite sets, including sets with very short bonds.
+
+\subsection{The sampling kernels}
+Let $D=\K/2$, $L=8\K/5$, $d=1.065$, $C=5.827$. In the frequency plane put $s_0(k)=(1-|k|^2/D^2)_+$ and $g=s_0+\tfrac32s_0^2$. Define
+\[
+ t=|k|/\K,\quad P(t)=\frac{\int g(z)g(z+k)\dd z}{\int g(z)^2\dd z},
+ \quad \widehat\psi(k)=P(t),\quad m(y)=(-\partial_2\psi(y))_+ .
+\]
+The inverse transform is nonnegative, being a multiple of a square. It has the properties of Section~\ref{ends}, as verified in Appendix~\ref{kernels}. Partition the displacement radius into
+\[
+ I_0=[0,0.45),\qquad I_1=[0.45,0.8),\qquad I_2=[0.8,\infty).
+\]
+Write $j=j(y)$ for the index of $|y|$, $M_j=\int_{|y|\in I_j}m(y)\dd y$,
+$(q_0,q_1,q_2)=(0.458,0.181,0)$, and $c_j=C(1-q_j/d)$.
+
+\begin{lemma}[Kernel inequalities]\label{kern}
+One has $\psi(y)\ge q_{j(y)}$. There are real kernels $\ell_0,\ell_1,\ell_2,b$, with $b$ even, whose continuous Fourier transforms vanish for $|k|\ge L$, with the following properties.
+\begin{align}
+ &\ell_j(0)=d,\quad Cb(0)\le d,\quad \ell_j(x)\ge0\quad (|x|\ge84),\label{diag}\\
+ &\widehat b(k)\ge0,\qquad
+ \int m(y)|\widehat\ell_{j(y)}(k)-e^{ik\cdot y}P(t)|^2\dd y
+      \le H(k)\widehat b(k),\label{spectral}\\
+ &\sum_{j=0}^2 M_j c_j
+ \max\{0,-\ell_j(x),-\ell_j(-x),c_j b(x)-\ell_j(x)-\ell_j(-x)\}
+       \le\slack(x)\quad(x\ne0).\label{pair}
+\end{align}
+\end{lemma}
+Appendices~\ref{kernels}--\ref{pairs} give the formulas and proof. The use of different kernels for different displacements allows the self contribution $\psi(y)$ to reduce the cost of a nearby pair. The odd angular terms in $\ell_j$ distinguish upward and downward sampling.
+
+\begin{proposition}\label{finite}
+Let $Y$ be a finite set, $\lambda$ any finite positive atomic measure, $\mu=Y+\lambda$, and $f=\psi*\mu$. For $x_i\in Y$ put
+\[
+ w_i(y)=C(1-f(x_i+y)/d)_+,\qquad \Phi(v)=\frac C{2d}(d-v)_+^2\quad(v\ge0).
+\]
+Then
+\begin{align}
+ \tfrac12\Psi_H(\mu)+\sum_{\{x,x'\}\subset Y}\slack(x-x')
+ &\ge\int (m*Y)(z)\Phi(f(z))\dd z-E_\lambda,\label{finiteineq}\\
+ E_\lambda&=\int m(y)\sum_i w_i(y)\int(-\ell_{j(y)}(x_i-x))_+\dd\lambda(x)\dd y .\notag
+\end{align}
+\end{proposition}
+\begin{proof}
+Set $\sigma_y=\sum_i w_i(y)\delta_{x_i}$. At frequency $k$ the real part of
+\[
+ \widehat\mu(k)\int m(y)\overline{\widehat\sigma_y(k)}
+       (\widehat\ell_{j(y)}(k)-e^{ik\cdot y}P(t))\dd y
+\]
+is bounded above by
+$\sqrt{H(k)}|\widehat\mu(k)|\,(\widehat b(k)\int m(y)|\widehat\sigma_y(k)|^2\dd y)^{1/2}$,
+by Cauchy--Schwarz and \eqref{spectral}. Using $2ab\le a^2+b^2$ and Fourier inversion gives
+\begin{equation}\label{dual}
+ \tfrac12\Psi_H(\mu)\ge
+ \int m(y)\left(\sum_i w_i(y)[(\ell_j*\mu)(x_i)-f(x_i+y)]
+                         -\tfrac12\Psi_{\widehat b}(\sigma_y)\right)\dd y .
+\end{equation}
+No division by a multiplier is needed at a zero. All integrals can be interchanged since the measures have bounded total mass uniformly in $y$, the new multipliers are compactly supported and $m$ is integrable.
+
+Keep the term involving $f$ intact. The contribution of $x_i$ to $f(x_i+y)$ gives $0\le w_i\le c_j$. An unordered pair in the remaining sums contributes, for $x=x_i-x_{i'}$,
+\[
+ w_i\ell_j(x)+w_{i'}\ell_j(-x)-w_iw_{i'}b(x).
+\]
+It is affine separately in each weight. Its minimum on $[0,c_j]^2$ occurs at a vertex, hence after integration it is at least $-\slack(x)$ by \eqref{pair}. The diagonal terms together with the reserved term are at least
+\[
+ w_i(d-f(x_i+y))-\tfrac12 b(0)w_i^2\ge \Phi(f(x_i+y))
+\]
+by \eqref{diag} and the choice of $w_i$. The negative part from $\lambda$ is covered by $E_\lambda$. Changing variables to $z=x_i+y$ proves \eqref{finiteineq}.
+\end{proof}
+
+\begin{proposition}\label{surfacebound}
+In the window limits, $\displaystyle\liminf S_X\ge Cd^2/(6a)>1.11243$.
+\end{proposition}
+\begin{proof}
+Use the tapered measure of Lemma~\ref{taper}. By \eqref{diag}, a point of $Y$ contributing to $E_\lambda$ must be within 84 above the cut with $|x_1|\le r-w+84$. Its inner sum is uniformly bounded by (X1). The ends outside $|x_1|\le r-2w$ cost $O(w+1)$. For $|y|\le N$ the particle estimate of Section~\ref{ends} and $\rho>d$ give an averaged sum of weights $o_*(r)$. The remaining loss is $O(r)\int_{|y|>N}m(y)\dd y$. Thus $\av{E_\lambda}=o_*(r)$.
+
+Since $m*\mu\ge(-\partial_2 f)_+$, \eqref{tap}, \eqref{finiteineq} and \eqref{leak} give
+\[
+ 2ar S_X\ge\av{\int_{\Sigma_s}(-\partial_2 f)_+\Phi(f)}-o_*(r).
+\]
+Let $F(v)=\int_0^v\Phi(z)\dd z$. On each vertical line the integral from any bottom height in $[-s,-s+1]$ to any top height in $[w/4,w/2]$ is at least $F(f_{\rm bottom})-F(f_{\rm top})$, by the chain rule. Average both heights. Section~\ref{ends} gives $(2r-4w)(F(\rho)-F(0))-o_*(r)$ after horizontal integration and averaging over $s$. The difference is $Cd^2/6$. Divide by $2ar$ and take the limits, including $M\to\infty$. The numerical comparison uses \eqref{data}.
+\end{proof}
+
+
+\section{From straight grain boundaries to a competitor in the disc}\label{join}
+Write $h_0=\sqrt3/2$ and
+\[
+ U(x)=F(|x|^2),\qquad F(t)=P_0 t^{-6}-A_0 t^{-3},\qquad
+ P_0=a^{-12},\quad A_0=2a^{-6}.
+\]
+In this section and the next three, the argument of $F$ is a squared distance in lattice units. For a uniformly separated configuration $\mathcal Y$ put
+\[
+ b(y,\mathcal Y)=\tfrac12\sum_{z\in\mathcal Y\setminus\{y\}}U(z-y)-e .
+\]
+This is zero on a full crystal. For an interface equal to its two full crystals outside a strip, it is $O((1+d)^{-4})$ at distance $d$ from the strip, by summing the two tails. Suppose the law along the tangent is stationary. The cost per unit physical length is the expected sum of $b$ over particles projecting into a unit interval of the tangent, divided by $a$. The decay just noted gives absolute integrability. All straight interfaces below have a common finite bound on the strip width and a separation strictly greater than $1/2$ with uniform slack.
+
+\subsection{Prescribed translations}
+If the crystal required on one side differs by a translation, take a bounded representative $v$ of the displacement modulo the lattice. At normal distance $z$ on this side add $v\chi(z/W)$, where $\chi$ is smooth, zero up to 1 and one from 2 onwards. Here $W$ is a large length, distinguished from the interaction sum $W(\cdot,\cdot)$ by its arguments. The other side is treated independently.
+
+The resulting increase of cost is $O(W^{-1})$, uniformly in the phases and directions. To see this, extend the displacement $u$ to a full lattice. Its first two derivatives are $O(W^{-1})$ and $O(W^{-2})$. At a particle $y$, replace
+$U(l+u(y+l)-u(y))$ by $U(l)+\nabla U(l)\cdot Du(y)l$ on each reference bond. The error is at most $C W^{-2}|l|^{-6}$ since the displacements are Lipschitz with small constant and the first two derivatives of the potential decay as $|l|^{-7},|l|^{-8}$. The affine terms sum to zero because
+\[
+                      \sum_{l\ne0}\nabla U(l)\otimes l=0 .
+\]
+Sixfold symmetry makes this a scalar matrix, and its trace is zero by stationarity under dilation. In the range $W/2\le z\le3W$ the actual environment differs from the extended one only in tails $O(W^{-4})$ per particle. Closer to the interface, moving distant particles changes the old sum by $O(W^{-4})$ per particle. Beyond $3W$ compare to the translated lattice and sum $O((z-2W)^{-4})$. Integration in strips of unit width proves the claim. The displacement keeps the projection along the line within a bounded distance of its old value. For a finite tangent interval we can therefore also use these bounds with an extra $O(W)$ at its ends, by counting the particles there.
+
+\subsection{Broken lines and two successive rotations}
+Suppose two allowed tangents make angles $-u,v$ with the horizontal, where $u,v\ge0$ and $\gamma=u+v$ is $\pi/6$ or $\pi/3$. The lengths giving unit horizontal displacement and zero vertical displacement are
+\begin{equation}\label{lengths}
+                 \frac{\sin v}{\sin\gamma},\qquad
+                 \frac{\sin u}{\sin\gamma}.
+\end{equation}
+Their sum is at most $\sec(\gamma/2)$. We can use the corresponding linear combination of the costs. We can also add the costs for two successive changes of orientation, with the same intermediate lattice on the two sides facing one another.
+
+\begin{figure}[ht]
+ \centering\input{figures/layers.tex}
+ \caption{Two broken lines join the prescribed crystals through an intermediate lattice. On the lower line a common period is available on each facet. The upper line corrects the residual angle. The small circles indicate the regions omitted at corners. The rotations are exaggerated for clarity.}\label{layers}
+\end{figure}
+
+Here are details of the error in both operations. Repeat each broken line with horizontal period $L_b$ and start the lines at heights $10L_b$ and $20L_b$. For each segment take a tangentially stationary sample of the appropriate straight configuration. Match it to the designated lattices by the preceding displacements. Use it within distance $2W$ of the segment, with the prescribed lattices elsewhere. In the band from $2W$ to $3W$ these choices coincide. Omit all points in discs of radius $100W$ at the vertices. Outside these discs the tubes have disjoint interiors, since each horizontal projection is at least half the segment length and the slopes have modulus at most $\sqrt3$. If a segment is very short the discs may cover it. Omit zero-length segments. Away from the discs and their $W/10$ neighborhoods, each ball of radius $W/10$ sees either a single matched straight configuration or an undisturbed lattice. This also gives the separation bound near a vertex by first making the assignments outside the discs and leaving the discs empty.
+
+Inside the $3W$ tubes replacing local energies by those of the infinite matched segments costs $O(W^{-4})$ per particle away from the ends. The straight tails omitted beyond $3W$ cost $O(W^{-3})$ per length. In the remaining bulk, distance to a graph is bounded below by half the vertical distance to that graph at the same abscissa. Thus the sum of the fourth-power tails there costs $O(W^{-3})$ per length as well. All discrepancies within $O(W)$ of vertices, including missing portions of the infinite strips, are $O(W^2)$ per vertex by separation. The overall error per length is therefore
+\begin{equation}\label{faceterr}
+                         O(W^{-1}+W^2/L_b).
+\end{equation}
+Take the three far-field translations independently uniform modulo their lattices, and choose the shifts for matching by shortest representatives. Independent straight samples on all facets and a uniform horizontal origin in a period give a horizontally stationary law. Indeed translation by a period just reindexes the samples and translates the uniform phases. A further common horizontal shift preserves the joint product law of those phases. These averages use only stationarity along each segment. No estimate depends on how many periods of a straight sample fit on a segment.
+
+\subsection{Accounting for the two horizontal cuts}
+Take $M_b=30L_b$. Let $A^0,B^0$ be the full lower and upper lattices, and write
+\[
+ A_-=A^0\cap\{x_2<0\},\quad A_+=A^0\setminus A_-,\qquad
+ T=B^0\cap\{x_2>M_b\},\quad T'=B^0\setminus T .
+\]
+The construction $\mathcal Y$ agrees with these crystals near and beyond the two horizontal lines. Set $D_b=\mathcal Y\setminus(A_-\cup T)$. For infinite sets in the next formula take expectations per unit horizontal length in lattice units. In $\delta(D_b)$ count half the directed bonds and subtract $e$ per particle. In a cross sum either endpoint can carry the count, since decomposing their projections into unit intervals numbered $0,j$ and translating by $-j$ interchanges the counting conventions. The changed terms are absolutely summable by the crossing estimate. Subtract the zero full-lattice values of $b$ on $A_-$ and $T$ to obtain
+\begin{equation}\label{stripidentity}
+ \begin{split}
+ \mathcal E&=\E\sum_{y\in\mathcal Y,\,0\le y_1<1} b(y,\mathcal Y)\\
+ &=\delta(D_b)+W(D_b,A_-)+W(D_b,T)+W(A_-,T)\\
+ &\hspace{15mm}-\tfrac12 W(A_-,A_+)-\tfrac12 W(T,T').
+ \end{split}
+\end{equation}
+The direct interaction $W(A_-,T)$ is negative with magnitude $O(M_b^{-3})$ by the tail estimate for crossing bonds. The last two terms cost half a lattice cut each.
+
+\begin{lemma}\label{transfer}
+Suppose the above construction, averaged over the prescribed upper lattice for each lower orientation $\theta$, satisfies
+$\mathcal E/a\le\cost(\theta)+O(W^{-1}+W^2/L_b)$ uniformly. In the setting of Lemma~\ref{typ},
+\[
+                     \limsup C_X\le\int\cost(\theta)\dd\nu(\theta).
+\]
+\end{lemma}
+\begin{proof}
+First fix all construction lengths. Use local height $x_2+s$. For $0<d_0\le1/a$ define
+\[
+ F_s(d_0)=\{x\in B_r:\dist(x,A_s)>d_0\}
+       \cap\big(B_{(1-\tau)r}\cup H^+\big).
+\]
+Keep $X_-$ and take $T_r=g\A\cap F_s(1/a)\cap\{x_2+s>M_b\}$. For large $r$ this includes every prescribed upper point and no forbidden point of the annulus. The lower prescription is satisfied by $X_-$. Discard $W(X_-,T_r)\le0$ in an upper bound. The upper cut satisfies
+\begin{equation}\label{uppercut}
+ \frac1{2r}\av{\int(\delta(T_r)+\br_g)\dd g}
+             \longrightarrow -\tfrac12 W(T,T')
+\end{equation}
+with uniform upper orientation included on the right. Indeed \eqref{broken} cancels the outside bonds from $H^+$ against $\br_g$. Any remaining outside bonds start at least $\tau r$ inside the disc and contribute $O(r^2(\tau r)^{-4})$. For fixed bond cutoff $N$ the interior cut is horizontal at height $M_b$ except at ends of total length $O_{M_b,N}(w+1)$. Translation averaging gives the full straight cut on the rest. The excluded long bonds contribute $O(rN^{-3})$. The same proof with a single cut at height $d_0$ and no height restriction beyond $F_s(d_0)$ gives \eqref{uppercut} for that lattice piece, with right side $\bar i/2$ and error tail $O(rN^{3-n})$ for any $n>3$.
+
+It remains to insert particles between the retained pieces. In $|x_1|\le r-2w$ divide into whole blocks of fixed width $B>4$, with a uniform random origin modulo $B$. Use only the open box $(1,B-1)\times(0,M_b)$ relative to the lower left corner of each block. Interactions between different boxes are nonpositive. For points $D'$ in one box the increment to count is
+\begin{equation}\label{increment}
+               \delta(D')+W(D',X_-)+W(D',T_r).
+\end{equation}
+In the two cross sums multiply each potential by a continuous cutoff equal to one up to $N>2$ and zero beyond $2N$, with values in $[0,1]$. This increases the expression.
+
+To transfer a trial configuration from the limiting lattices to the actual block, we use a finite minimization. Minimize this truncated increment over subsets of a mesh of step $1/K_0$ in the open box, with at most $100(B+1)(M_b+1)$ points and all mutual distances and distances to the retained sets strictly greater than $1/2$. The empty set is allowed. The minimum is measurable and bounded between a fixed negative constant and zero by (X1) and the count bound. It is upper semicontinuous at ideal inputs with no point on the lines at heights $0,M_b$. In fact each feasible competitor at such an input remains feasible nearby, and its cost is continuous there. Only a bounded neighborhood of the box is tested.
+
+The uniform origin averages the sum over blocks by integrating the left endpoint with density $1/B$. With the cut average this gives the local law of Lemma~\ref{typ}, up to a vanishing end error. The prescribed upper lattice remains independent with uniform translation and orientation since the common change of origin preserves its law. Thus the upper limit of the mean minimum is at most its mean on the limiting lattices, by weak convergence and the almost sure upper semicontinuity just proved. This uses local convergence on a whole fixed box. It permits unrelated orientations in widely separated boxes.
+
+For the limiting inputs restrict $D_b$ to the open box and round to interior mesh points. The strict separation margin and packing give admissibility for all sufficiently fine meshes for each finite sample. There are almost surely no points on the two horizontal cuts. Conditional averaging over the construction and bounded convergence as $K_0\to\infty$ give the unrounded expected cost as an upper bound. Dividing by $B$, it is at most
+\[
+        \delta(D_b)+W(D_b,A_-)+W(D_b,T)+O_{M_b}(B^{-1}+N^{-4}).
+\]
+Indeed each omitted side strip contains $O_{M_b}(1)$ points. Missing internal bonds across an end have total absolute cost $O_{M_b}(1)$ by summing the fourth-power tail over distances to the end. The cross-sum truncation costs $O(N^{-4})$ per particle.
+
+In \eqref{costdef} the retained excess $\delta(X_-)$ cancels. Formula \eqref{lowercut} supplies $-\tfrac12 W(A_-,A_+)$ and \eqref{uppercut} supplies the other half cut, with the normalization $1/a$ applied to both. Comparing with \eqref{stripidentity} loses at most $O(M_b^{-3})$ for the discarded direct interaction. After the window limits and the mesh limit let $N,B\to\infty$ and then $W\to\infty$ with $L_b=W^3$. The error \eqref{faceterr} tends to zero, proving the lemma.
+\end{proof}
+
+\section{Grain boundaries with a common period}\label{period}
+Take coprime integers $m>j_0\ge1$. Put
+\[
+ D_0=m^2+mj_0+j_0^2,\qquad l=\sqrt{D_0},\qquad
+ \varphi=\arctan\frac{h_0j_0}{m+j_0/2}.
+\]
+Use lattice direction $(m,j_0)$ as the tangent. The two crystals make angles $-\varphi,\varphi$ with the tangent. Choose $j_0 i-mj=1$ and let
+$\Delta_0=((2m+j_0)i+(2j_0+m)j)\bmod 2D_0$. In tangent and normal coordinates one period consists initially of the rows
+\begin{equation}\label{rows}
+ \left(\frac{k\Delta_0\bmod 2D_0}{2l},\ \pm\frac{k h_0}{l}\right)
+             +\one_{\{+\}}T_0,\qquad k=0,1,\ldots .
+\end{equation}
+The integer directions $(m,j_0),(i,j)$ form a unimodular basis. The projection of $(i,j)$ is $\Delta_0/(2l)$ modulo $l$, and its signed height is $-h_0/l$. Reflection gives the other half.
+
+Keep the rows $k\ge N$ fixed and call their union in all periods $\mathcal F_b$. The first $N$ rows are displaced or deleted using the coordinate certificate. Denote the resulting movable points of a period by $Q$, their periodic extension by $Q_{\rm per}$. A uniform translation in one period gives a stationary interface. Set
+\[
+ E_Q=-e\,\#Q+\tfrac12\sum_{x\in Q}\sum_{y\in Q_{\rm per}\setminus\{x\}} U(x-y)
+                     +W(Q,\mathcal F_b).
+\]
+Let $\HH$ contain exactly one of each pair $\pm(i,j)\in\Z^2\setminus\{0\}$. An upper bound on straight cost is
+\begin{equation}\label{periodcost}
+ G_{m,j_0}=\frac{1}{al}\left[E_Q+\sum_{(i,j)\in\HH}
+               |mj-j_0i|\,[-F(i^2+ij+j^2)]\right].
+\end{equation}
+Each frozen half contributes half the energy of its broken bonds. The signed row increment of $(i,j)$ is $mj-j_0i$ by the determinant in the unimodular basis. Thus exactly $|mj-j_0i|$ starting rows have a bond crossing the boundary in one of the two directions per period. The interaction between the two frozen halves is nonpositive by their verified vertical separation and can be dropped. The interaction with $Q$ is counted in full, half from each end. This proves \eqref{periodcost} directly from the particle excess.
+
+Truncate the broken bonds at radius $R=40$. For a vector $v$ with coordinates $(i,j)$, $|mj-j_0i|/l\le\rho |v|$. On its Voronoi hexagon, of radius $r_c=1/\sqrt3$, we have $|v|^{-5}\le(1+r_c/R)^5 |x|^{-5}$ for $|v|>R$. Integrating over $|x|>R-r_c$ and using half the full sum gives an upper bound on the tail of the physical cost,
+\begin{equation}\label{periodtail}
+              \frac{A_0\rho^2\pi}{3a}(1+r_c/R)^5(R-r_c)^{-3}<0.00005247 .
+\end{equation}
+
+\subsection{Checking the coordinates and the energy}\label{fixed}
+The file \code{joining/strip.gz} under \code{verification/} contains integer records. A header gives $m,j_0,N,10^6(T_0)_1,10^6(T_0)_2$. The next $2N$ lines are in increasing $k$, lower then upper, with either \code{X} for deletion or two displacements in units of $10^{-6}$. These are exact instructions for modifying \eqref{rows}. The following estimates justify the integer arithmetic in \code{verify\_strip.cpp}.
+
+Let $U_0=10^8$, $B_0'=10^9$. Integer bisection computes the floors of $10^{14}\sqrt{q}/(2\sqrt{D_0})$ for $q=1,3$. After multiplication by the relevant numerator, divide by $10^6$ rounding down. The period uses numerator $2D_0$, and $D_0\le250000$, so horizontal and period errors are at most $1.5$ units of $1/U_0$. Vertical indices are below $21000$, giving errors below $1.1$ units. Reduction to one period changes the representative by at most four periods, and the image search uses at most six more. Thus coordinate differences have errors below 32 units.
+
+Bin by horizontal coordinate in intervals of width one. For each movable first endpoint include all images with both approximate coordinate differences at most 12 in modulus. The period exceeds $2.6$, so image indices from $-6$ to 6 suffice. Frozen rows are included through $N+20(\lfloor P'/U_0\rfloor+2)$ where $P'$ is the integer period. The checked vertical gaps from the last rows to all movable points and between the first frozen rows exceed two in approximate units of lattice spacing. All omitted interactions in $E_Q$ are therefore nonpositive. The checker tests uniqueness at coinciding approximate representatives, omitting just the self interaction.
+
+For absolute integer differences $x,y$ the interval for $U_0^2$ times squared distance is
+\[
+        x^2+y^2\ \pm\ (64(x+y)+2048).
+\]
+Its lower endpoint must be at least $0.7U_0^2$. Ball arithmetic proves
+$1019905040<B_0'/a^2<1019905041$ and $-B_0'e<3382123479$. Divide outwards to enclose $B_0'/(a^2r^2)$, cube and divide by $(B_0')^2$ outwards for an enclosure of $B_0'q$ with $q=(ar)^{-6}$. Take the larger absolute endpoint deviation from $B_0'$, square, divide by $B_0'$ rounding upwards and subtract $B_0'$. This bounds $B_0'(q^2-2q)$ from above. In $2B_0'E_Q$ the weights are one for movable and two for frozen second endpoints.
+
+For the integer ranges checked on input, the squared distance integers are below $2.9\cdot10^{18}$ and the endpoint deviations below $2.1\cdot10^9$. Their respective calculations fit in signed 64-bit integers. For the coordinate products use $2D_0\cdot10^{14}/(2\sqrt{D_0})\le5\cdot10^{16}$. Bisection products (at most $10^{34}$), reciprocal numerators, cubes and energy sums use signed 128-bit integers. There are at most $20000$ first endpoints and fewer than $600000$ images per endpoint. Division of the final integer by $2B_0'$ gives the required upper bound for $E_Q$.
+
+
+\section{A boundary for the residual angle}\label{smallangle}
+The next construction treats rotations $2\beta'$ with
+\[
+ c=\cos\beta',\quad s=\sin\beta',\quad p=2s/c,\qquad 0<p\le0.002 .
+\]
+Here $s$ is a sine, independent of the earlier cut parameter. Reflect for the opposite sign. At zero rotation one can use a full lattice before matching the phases. Orient a nearest-neighbor direction at angles $\pm\beta'$ to the normal. For $i,j\in\Z$ put
+\begin{align*}
+ x&=h_0i+\xi,\quad q=\operatorname{nint}(px),\quad X=x-q/p,\quad u=sX,\\
+ t&=j+i/2+\zeta+q/2 .
+\end{align*}
+Take $\xi,\zeta$ independent uniform on $[0,h_0)$ and $[0,1)$, and round to the nearest integer with arbitrary tie breaking. Set $H_0=400$, $d_0=5$, $g=2$, and
+\[
+ K(X)=\min\{H_0,d_0+g(1/(2p)-|X|)\},\quad
+ \phi(X,t)=u\max(-1,\min(1,t/K(X))).
+\]
+Place a particle at
+\begin{equation}\label{placement}
+                  (cx+sq/2-s|t|,\ ct+\phi(X,t)).
+\end{equation}
+For $t\ge H_0$ this is the rotation by $\beta'$ of $(x,t-q/2)$, and for $t\le-H_0$ the rotation by $-\beta'$ of $(x,t+q/2)$. Because $q$ is integral these are full lattices in the far fields. Indeed the linear formulas on either side extended to all indices have heights $ct\pm u$, with $|u|\le c/4$. Thus outside $|x_2|\le H_0+2$ the crystals are exact. The transition is narrower near changes of $q$, where neighboring columns differ most.
+
+\subsection{The mean cost as a sum over bonds}
+The law is invariant under translation by $2/(pc)$ along the interface. Replacing $x$ by $x+2/p$ increases $q$ by two, and a reindexing of $j$ leaves $t$ unchanged. Returning $\xi$ to its cell requires only a corresponding shift of the uniform $\zeta$. An independent translation uniform over this period gives stationarity. Integrating in $\zeta$ and summing over $j$ gives $\dd t$, and the analogous operation in $\xi,i$ gives $\rho\dd x$. For fixed $X,t$ the horizontal coordinate is $x/c-su/c-s|t|$, so successive $q$ give spacing $1/(pc)$. The intensity per unit projection length in these variables is $c\rho p\dd X\dd t$ for $|X|\le1/(2p)$. Write $\E_X$ for the uniform average over this interval.
+
+For each first endpoint use the reference lattice on its side to enumerate the other endpoints. Define
+\begin{gather*}
+ z=h_0 k,\quad k\in\Z,\quad b\in\Z+k/2,\quad r^2=z^2+b^2>0,\\
+ J=q(x+z)-q(x),\quad X'=X+z-J/p,\quad t'=t+b+\sgn(t)J/2 .
+\end{gather*}
+For either sign of $t$, varying $b$ gives all the indices in the new column since the two choices differ by an integer. The null event $t=0$ is immaterial. The bond becomes
+\begin{equation}\label{newbond}
+ R=\big(cz+sJ/2-s(|t'|-|t|),\ c(t'-t)+\phi(X',t')-\phi(X,t)\big).
+\end{equation}
+Subtracting the reference energy at each first endpoint gives the straight cost
+\begin{equation}\label{smallcost}
+          \frac{c\rho}{2a}\sum_{z,b}\E_X\int_{\R}
+                          [F(|R|^2)-F(r^2)]\dd t .
+\end{equation}
+One has $|J|\le1+p|z|$ and $\Pr(J\ne0)\le p|z|$ by the uniform distribution of $X$. The integrand vanishes for $|t|>H_0+|b|+1+0.001|z|$, where the bond is rotated rigidly. Formula \eqref{newbond} gives $|R|\ge r/2$ for large $r$, uniformly. The estimates below bound all shorter lengths away from zero, so \eqref{smallcost} converges absolutely.
+
+\subsection{Bonds with the same value of \texorpdfstring{$q$}{q} at both ends}
+When $J=0$, write $D'=(z,b)$ and $R=cD'+E$, where
+\[
+ E=\big(-s(|t+b|-|t|),\ \phi(X+z,t+b)-\phi(X,t)\big).
+\]
+Restrict to $|t+b/2|\le H_0+|b|/2$ since the rest is rigid. This interval and the allowed $X$ interval are invariant under $(X,t)\mapsto(-X-z,-t-b)$. This map negates $E$, since $\phi(-X,-t)=\phi(X,t)$. Hence we can average the energies at $cD'\pm E$. The bounds $|\phi_t|\le0.05$, $|\phi_X|\le0.101$ follow by differentiation on each smooth piece. Along the segment the derivative bounds give $|E|\le0.114r$ by Cauchy--Schwarz. In particular $r>1$ implies $r\ge\sqrt3$ and $|R|^2>2$.
+
+We need integrated estimates to avoid paying the maximum strain throughout the strip. Put $L_1=\log(H_0/d_0)$. With $s^2\le p/2000$ we have
+\begin{align}
+ \E_X\int_\R\phi_t^2\dd t&\le T_1=\frac1{24H_0}+\frac{pL_1}{4g},\notag\\
+ \E_X\int_\R(\phi_X-s\sgn t)^2\dd t&\le B_1=\frac{2H_0p}{6000}+\frac{pgL_1}{12},\label{derivs}\\
+ \E_X\int_{-H_0}^{H_0}\phi_X^2\dd t&\le D_1=\frac{2H_0p}{2000}+\frac{pgL_1}{6}.\notag
+\end{align}
+For the first line integrate $2u^2/K$ over columns, using $\E_X u^2=c^2/48$, $u^2\le1/16$ and $\E_X[\one_{K<H_0}/K]\le2pL_1/g$ by direct integration at the two ends. For the other two put $w_0=g|u|\one_{K<H_0}$. Inside $|t|<K$ one has $\phi_X=(s+w_0/K)t/K$, and outside, $\phi_X=s\sgn t$. For the middle line the integral at fixed $X$ is $2K(s^2-sw_0/K+w_0^2/K^2)/3$. For the last line bound $(s+w_0/K)^2$ by $2s^2+2w_0^2/K^2$ and include the exterior part $2(H_0-K)s^2$. This proves \eqref{derivs}.
+
+For $r=1$ let $M=c^2+|E|^2$, $l=2cD'\cdot E$. Then $0.999999\le M\le1.014$ and $|l|\le0.12$. For vertical bonds use $|E_2|\le0.05$, and for the others $|E_2|\le0.101 h_0+0.025$, $|E_1|\le s/2$. We claim
+\begin{equation}\label{second}
+           \tfrac12[F(M+l)+F(M-l)]-F(1)\le0.41s^2+12.7l^2 .
+\end{equation}
+The single minimum of $F$, $F(1.014)<F(1)$ and $-F'\le0.41$ on $[0.999999,1]$ bound the constant term. Every $F^{(2j)}$, $j\ge1$, is positive and decreasing on the $M$ interval. In the derivatives of the two powers the ratio of rising factorials increases with order, and $42P_0>12A_0(1.014)^3$ suffices from order two on. The convergent symmetric Taylor series after subtraction of $F(M)$ and division by $l^2$ is therefore bounded by its value at $M=0.999999$, $l=0.12$. Direct ball evaluation gives the bound $12.7$.
+
+The scalar $D'\cdot E$ is the average along the segment of
+$zb(\phi_X-s\sgn t)+b^2\phi_t$. Apply Jensen's inequality and translate the domain to each intermediate point. The $X$ coordinates remain in the cell, so we can enlarge to the whole cell and all heights after squaring. The cross term then integrates to zero by parity in $t$. The bound is $z^2b^2B_1+b^4T_1$. Over the six unit bonds the half sums of $b^4,z^2b^2$ are $9/8,3/8$. Thus their contribution after removing $c\rho/a$ in \eqref{smallcost} is at most
+\begin{equation}\label{N1}
+              N_1=50.8(9T_1/8+3B_1/8)+3\cdot0.41(2H_0+2)p/2000.
+\end{equation}
+
+On $[2,\infty)$ the function $F$ is concave, with $0<F'(r^2)\le3A_0/r^8$. The symmetric average is bounded by the tangent at $r^2$, which costs at most $3A_0|E|^2/r^8$ above $F(r^2)$. The integrated horizontal square is bounded by $s^2b^2(2H_0+2|b|)$. For the vertical one apply Jensen to $z\phi_X+b\phi_t$ as before, enlarging to $|t|\le H_0+2|b|$. This gives $z^2(D_1+4|b|s^2)+b^2T_1$ by parity. With $M_j'=Z(j)-6$, summation gives the bound
+\begin{equation}\label{N2}
+ N_2=\frac{3A_0}2\left[(D_1+T_1+2H_0p/2000)M_6'+6(p/2000)M_5'\right].
+\end{equation}
+Here $M_5'$ includes \emph{all} shells beyond the nearest neighbors.
+
+\subsection{Bonds crossing a change of registry}
+Suppose $J\ne0$. The transformation $(t,b)\mapsto(-t,-b)$ preserves length, so take $t\ge0$ and remove the factor $1/2$ in \eqref{smallcost}. Each of $X,X'$ lies within $|z|$ of a cell end. Thus the two transition heights are at most $5+2|z|$.
+
+If $r>1$, then $F(|R|^2)\le0$. Indeed
+\[
+ |R_1|\ge c|z|-s(|b|+|J|),\qquad
+ |R_2|\ge c(|b|-|J|/2)-c/2 .
+\]
+For $|b|>|z|+3$ the second bound exceeds one. Otherwise when $|z|\ge2h_0$ the first exceeds one. The remaining case has $|z|=h_0$, $|J|=1$, $|b|\ge1.5$, giving $|R_1|>0.86$ and $|R_2|\ge c/2$. All these physical distances exceed $2^{-1/6}$. The bond is rigid for $t>6+2.001|z|+|b|$. Using $\Pr(J\ne0)\le p|z|$ gives a cost bounded by $pJ_2$ after removal of $c\rho/a$, where $J_2$ bounds
+\begin{equation}\label{J2}
+                 \sum_{r>1}|z|(6+2.001|z|+|b|)[-F(r^2)] .
+\end{equation}
+For the upper bound $J_2$ use the exact sum through $r=12$ and $A_0(6r^{-5}+3.01r^{-4})$ thereafter. The latter sums are $M_5',M_4'$ with the shells $1<r\le12$ subtracted.
+
+For unit bonds only $z=\pm h_0$, $b=\pm1/2$ occur. Then $J=\sgn z$ with crossing probability $ph_0$. Both heights are in $[5,7]$, $u,u'=sX'$ have opposite signs, and $|u|+|u'|=c/2-sh_0$. For $t>8$ there is no change. Put
+\[
+ c_0=0.999999,\quad u_0=c_0/2-0.001h_0,\qquad
+ F_+(v)=[F(v)-F(1)]_+,\qquad t_i=i/100\quad(0\le i<800).
+\]
+On $[t_i,t_i+0.01]$ use the following enclosures.
+\begin{itemize}[topsep=3pt,itemsep=3pt]
+\item If $b+J/2=0$, then $|R_1|=ch_0+s/2$ and $|R_2|$ lies between $u_0\min(t_i/7,1)$ and $1/2$. Thus $|R|^2\in[z_i,1.01]$, with
+$z_i=(c_0h_0-0.0005)^2+u_0^2\min(t_i/7,1)^2$.
+\item If $b+J/2=\pm1$, then $ch_0-s/2\le|R_1|\le h_0+0.0015$ and $|R_2|\ge c/2$. For $t_i<1$, a second endpoint below zero contributes at most $1/(4\cdot5)$ in the increasing direction, giving $|R_2|\le y_i=1.05$. For $t_i\ge1$ both corrections shorten the vertical component by a total of at least $u_0(t_i-1)/7$. Use $y_i=1-u_0(t_i-1)/7$. Thus $|R|^2\in[0.99,Z_i]$ with $Z_i=(h_0+0.0015)^2+y_i^2$.
+\end{itemize}
+These bounds also give uniform separation. A maximum of $F$ on an interval occurs at an endpoint and $F_+(1.01)=0$. There are two bonds of each kind. Their contribution is at most $pJ_1$ with
+\begin{equation}\label{J1}
+ J_1=\frac{2h_0}{100}\sum_{i=0}^{799}
+          [F_+(z_i)+\max\{F_+(0.99),F_+(Z_i)\}].
+\end{equation}
+
+\subsection{Cost per horizontal length}
+Select two nearest-neighbor normals in the bisecting orientation whose perpendiculars bracket the horizontal. They differ by $\pi/3$, so \eqref{lengths} multiplies the bound by at most $2/\sqrt3$. Dropping $c\le1$ from the nonnegative bound gives the affine function
+\begin{equation}\label{bridge}
+ B_0+B_*p=\frac{2\rho}{\sqrt3\,a}\,[N_1+N_2+p(J_1+J_2)].
+\end{equation}
+In \code{joining/verify.py}, the function \code{bridge} checks the comparisons in \eqref{second}, the endpoint bounds used for the unit bonds, and the sums \eqref{N1}--\eqref{J1}. At 120-bit precision they give $J_1<17.652$, $J_2<10.884$, $B_0<0.008184$ and $B_*<107.929$. We use the enclosed coefficients themselves in the average.
+
+
+\section{Averaging over the upper crystal}\label{average}
+By reflection we may take the lower angle in $[0,\omega]$, $\omega=\pi/6$. Relative to it the upper angle is $\sigma\alpha$, with equiprobable signs and $\alpha$ uniform on $[0,\omega]$. For each of the 416 certified directions $(m,j_0)$ with $m^2>2mj_0+2j_0^2$, let $b_j$ be the angle in Section~\ref{period} and form a node $\alpha_j=2b_j$. There is a paired direction
+\[
+        \frac{(m+2j_0,m-j_0)}{\gcd(m+2j_0,m-j_0)}
+\]
+whose angle is $\omega-b_j$ by the tangent subtraction formula. Denote the two certified upper costs from \eqref{periodcost} by $A_j,D_j$. Add the node $\alpha_0=b_0=0$ with both costs zero.
+
+Use a nearest node to $\alpha$. For the rotation $\sigma\alpha_j$ the first direction gives a tangent at $x=\theta+\sigma b_j$ modulo $2\omega$. The paired direction, reflected, gives a tangent at $x+\omega$ modulo $2\omega$ for the same two lattices. Indeed the second relative angle differs by a full lattice symmetry. Reversing the tangent coordinate changes the sign of rotation while preserving the upper and lower sides. Take the two consecutive tangents bracketing the horizontal. Their separation is $\omega$, so by \eqref{lengths} their combined bound is
+\begin{equation}\label{Lj}
+ L_j(x)=2 A_j|\sin(\omega-|x|)|+
+              2D_j\sin\big(\min(|x|,2\omega-|x|)\big),\qquad |x|\le3\omega/2 .
+\end{equation}
+The second boundary changes the orientation by the remaining signed angle. Both constructions use the same intermediate translation after matching.
+
+Let $[l_j,r_j]$ be the nearest-node intervals, with adjacent midpoints as internal endpoints, and define
+\[
+ w_j=\frac{r_j-l_j}{\omega},\qquad
+ Q_*=\sum_j\frac{(\alpha_j-l_j)^2+(r_j-\alpha_j)^2}{2\omega}.
+\]
+Thus $Q_*$ is the mean of $\delta=|\alpha-\alpha_j|$. The checker verifies ordering, coverage, and $\delta<0.0019$. Since $\sec^2(0.0019/2)<1.000002$, we have $2\tan(\delta/2)\le1.000002\delta<0.002$. Equations \eqref{bridge} and \eqref{Lj} give the hypothesis of Lemma~\ref{transfer} with
+\begin{equation}\label{angle}
+ \cost(\theta)=B_0+1.000002 B_*Q_*+
+     \sum_j\frac{w_j}{2}\big[L_j(\theta+b_j)+L_j(\theta-b_j)\big].
+\end{equation}
+This is an average over the actual prescribed upper orientation. The choices of phase at intermediate interfaces have already been accounted for in \eqref{faceterr}.
+
+The two trigonometric weights in \eqref{Lj} vary in opposite directions on each smooth piece, each with derivative of magnitude at most two. Since the costs are nonnegative and the weights continuous, a Lipschitz bound for \eqref{angle} is $2\sum_j w_j\max(A_j,D_j)$. The program evaluates \eqref{angle} at the endpoints of $2400$ equal intervals and adds this bound times half the mesh. The maximum residual is below $0.00174426$, $Q_*<0.00034289$, the mean cost of the second layer is below $0.045192$, and the mesh error is below $0.000231$. Figure~\ref{figangle} shows the comparison. In particular
+\begin{equation}\label{upper}
+               \sup_\theta\cost(\theta)<1.11192<1.11215.
+\end{equation}
+
+\begin{figure}[ht]
+ \centering\input{figures/angles.tex}
+ \caption{Physical costs for $(12,6)$. The horizontal line is the lower bound $1.11243$ for the free surface. The curve shows \eqref{angle}. The table gives upper bounds on entire angle intervals, including the interpolation error.}\label{figangle}
+\end{figure}
+
+\begin{proof}[Proof of \eqref{goals} for $n=6$]
+Take a subsequence realizing the upper limit of $C_X$ and then a local limit as in Lemma~\ref{typ}. By Lemma~\ref{transfer} and \eqref{upper}, $\limsup C_X\le1.11215$ independently of the resulting orientation distribution. Proposition~\ref{surfacebound} and \eqref{compare} give
+\[
+ \liminf k(X)\ \ge\ \frac{5.827(1.065)^2}{6a}-1.11215>0.00028 .
+\]
+The right side is independent of the windows. Values above 100 were already harmless. Applying this to approximate infima in the order of \eqref{window} proves the assertion.
+\end{proof}
+
+
+\section{Longer-range attraction}\label{range}
+Throughout this section $3.03\le n\le3.22$. The slowly decaying potential gives a stronger low-frequency estimate. We use it to bound the cost of a change in density on a vertical line by a nonlocal quadratic form.
+
+\subsection{Two radial kernels}
+For an exponent pair $(m,n)$ write $U_{m,n}$ for its potential rescaled to unit optimal spacing. Then $U_{m,n}$ is a positive multiple of
+\[
+            \frac{|x|^{-m}}{m Z(m)}-\frac{|x|^{-n}}{n Z(n)}
+\]
+by the spacing identity. Split this difference at exponent six as in \cite[Lemma 19.1]{LT}. Applying the same positive combination to the sharp minorants for $(12,6)$ and $(6,n)$ gives a sharp minorant for $(12,n)$. Indeed the lattice energies add with these coefficients and so do all the required inequalities and identities. Comparing the repulsive coefficients gives
+\begin{equation}\label{mix}
+                           H_n\ge(p_n/p_6) H_6 .
+\end{equation}
+
+Set $v=197/200$, $u=1/2$, and on the frequency disc of radius $v\K/2$ let $p=1-r^2$, $q_*=1+up$, with $r$ the radius relative to the disc. Extend both by zero. In this section only, let $P,Q$ be their respective autocorrelations divided by their squared $L^2$ norms and let $\psi,q$ be the inverse transforms. Then $P,Q$ decrease radially by the layer representation by discs, are positive for $|k|<v\K$, and vanish outside. Their inverse transforms are nonnegative with integral one. The disc integral in Appendix~\ref{kernels} gives $\psi$ proportional to $[J_2(v\K|x|/2)/|x|^2]^2$, so Section~\ref{ends} applies. Put
+\begin{equation}\label{radial}
+ N_0=1+u+u^2/3,\quad b=q(0)=\frac{\pi v^2}3\frac{(1+u/2)^2}{N_0},\quad
+ \mathcal R=\frac{(Q-P^2)^2+P^2(1-P^2)}{Q}.
+\end{equation}
+Here $b$ follows by integrating the autocorrelation. Put $\mathcal R=0$ when $Q=0$, a continuous extension since $p\le q_*$ gives $P\le3N_0Q$.
+
+\begin{lemma}\label{radialmeasure}
+For a finite positive atomic measure $\mu=\sum_i m_i\delta_{x_i}$, $f=\psi*\mu$, and any set $Y$ of its unit atoms,
+\[
+          \Psi_{\mathcal R}(\mu)\ge
+             \int(\psi*Y)(z)(b-f(z))_+^2/b\dd z .
+\]
+\end{lemma}
+\begin{proof}
+Let $q_i=(q*\mu)(x_i)>0$. For real $c_i$,
+\[
+ \Psi_Q\Big(\sum_i m_ic_i\delta_{x_i}\Big)\le\sum_i m_ic_i^2q_i
+\]
+by $q\ge0$ and $2c_ic_j\le c_i^2+c_j^2$. Put $D_i=q_i-f(x_i+y)$. Fourier Cauchy--Schwarz bounds $(\sum m_ic_iD_i)^2$ by the product of the last quadratic form on the left and $\Psi_{|Q-e^{ik\cdot y}P|^2/Q}(\mu)$, with the quotient zero off the support. Take $c_i=D_i/q_i$ and cancel the common factor, the zero case being immediate. Averaging in $\psi(y)\dd y$ gives the multiplier $\mathcal R$ on the right. For $x_i\in Y$, $q_i\ge b$. When $0\le t\le b$, $(x-t)^2/x$ is increasing for $x\ge b$. Retain these atoms and change variables to $z=x_i+y$.
+\end{proof}
+
+\subsection{Keeping the long-range term}
+In radial formulas $k$ denotes the frequency modulus. Put $\alpha=n-2$, $D=0.9$, and
+\[
+ c=2\pi l_n2^{1-n}\frac{-\Gamma(1-n/2)}{\Gamma(n/2)},\quad
+ m_B(k)=\frac{c}{k^{-\alpha}+D k^{2-2\alpha}+B},\quad m_B(0)=0 .
+\]
+Take $B=8$ below $n=3.14$ and $B=7.5$ from $3.14$ onwards.
+\begin{lemma}\label{low}
+One has
+\begin{equation}\label{rangeineq}
+                      H_n\ge2\mathcal R+m_B P^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Appendix~\ref{rangecheck} verifies the three radial inequalities
+\begin{equation}\label{radcheck}
+ \mathcal R\le0.26 k^2,\qquad H_6\ge\tfrac{13}4\mathcal R+0.8 k^2P^2,\qquad
+ H_6\ge\tfrac{13}4\mathcal R+1.8P^2\quad(k\ge1.4)
+\end{equation}
+where only the last inequality has the restriction $k\ge1.4$. For the low frequencies use $H_n(0)=0$ to write $H_n(k)$ as the integral of $(1-\cos(k\cdot x))(-h_n(x))$. The contribution obtained by replacing $-h_n$ with $l_n |x|^{-n}$ is $ck^\alpha$. Indeed insert the Laplace integral for $|x|^{-n}$, integrate the Gaussian in $x$, and substitute $t=k^2/(4\lambda)$ in
+\[
+ \frac{\pi l_n}{\Gamma(n/2)}\int_0^\infty
+     \lambda^{n/2-2}(1-e^{-k^2/(4\lambda)})\dd\lambda .
+\]
+One integration by parts gives the stated constant. In the disc of radius $z=0.78$ use $|h_n|\le2|e|$, and outside use $-h_n\ge-U_n$. Bounding $1-\cos$ by half the squared projection and integrating in angle gives
+\[
+ H_n\ge ck^\alpha(1-d k^{2-\alpha}),\qquad
+ d=\frac{\pi}{2c}\left(\frac{|e|z^4}2+
+                  \frac{l_n z^{4-n}}{4-n}+\frac{p_n z^{-8}}8\right).
+\]
+With $\eta=d+0.52/c$, the interval estimates in Appendix~\ref{rangecheck} give
+\begin{align*}
+ &(1-\eta k^{2-\alpha})(D+B k^{2\alpha-2})\ge\eta\quad(0\le k\le1.4),\\
+ &p_n/p_6>0.63,\qquad m_B(1.7)<0.63\cdot1.8,\qquad
+                 c/B<0.63\cdot0.8\cdot1.7^2 .
+\end{align*}
+The first line is equivalent for $k>0$ to $ck^\alpha(1-\eta k^{2-\alpha})\ge m_B(k)$. Together with $P\le1$ and \eqref{radcheck} it suffices below $1.4$. Above, use \eqref{mix}, $0.63\cdot13/4>2$, and monotonicity of $m_B$, separating the intervals at $1.7$.
+\end{proof}
+
+\subsection{A one-dimensional jump estimate}
+Let $\diff_B$ be the quadratic form on $L^2(\R^2)$ with multiplier $m_B(|k_2|)$. For any $B>0$ there is a nonnegative integrable function $L_B$ such that
+\begin{align}
+ \diff_B(F)&=\int_0^\infty L_B(z)\int_{\R^2}|F(x+ze_2)-F(x)|^2\dd x\dd z,\notag\\
+ \int_0^\infty z L_B(z)\dd z&=\frac1\pi\int_0^\infty\frac{m_B(k)}{k^2}\dd k .\label{levy}
+\end{align}
+To prove this, take principal powers in
+$G(z)=c/(z^{1-\alpha/2}+D z^{2-\alpha}+Bz)$. The imaginary part of the denominator is positive in the upper half-plane and on the upper lip of the negative axis, and negative in the lower half-plane. At zero $G=O(|z|^{\alpha/2-1})$, at infinity $G=O(1/|z|)$. Apply Cauchy's formula on a contour about the slit. The two circular integrals vanish in the limit, and the two lips give
+\[
+ G(z)=\int_0^\infty\frac{\dd\eta(t)}{z+t},\qquad
+ \dd\eta(t)=-\pi^{-1}\operatorname{Im}G(-t+i0)\dd t\ge0 .
+\]
+Multiplying by $z=k^2$ gives $m_B$, so $\eta$ has mass $c/B$ by monotone convergence. For $k^2/(k^2+t)$ the kernel in \eqref{levy} is $\sqrt t\, e^{-\sqrt t z}/2$ by integration of $2(1-\cos(kz))$. Its mass is $1/2$ and both first-moment expressions give $1/(2\sqrt t)$. Integrating against $\eta$ proves \eqref{levy}, whose right side is finite since $\alpha>1$.
+
+For the tapered measure use $F=\min(f,b)$, where $1.0025<b<\rho$. Inside $\Sigma_s$ round $F$ to the nearer of $0,b$ and outside leave it unchanged. Denote the result by $V$. Then
+\[
+              |V-F|^2\le2f(b-f)_+^2/b\quad\text{on }\Sigma_s .
+\]
+For $f/b\le1/2$ use $f/b\le2(1-f/b)^2$, and for $1/2\le f/b\le1$ use $2f/b\ge1$. Lemma~\ref{radialmeasure} with \eqref{leak} pays for this square from $2\Psi_{\mathcal R}$. Monotonicity of $m_B$ and \eqref{levy} give the vertical form on $f$ and allow contraction to $F$. Consequently \eqref{rangeineq} yields
+\begin{equation}\label{complete}
+ \av{\Psi_{H_n}(\mu)}
+ \ge\av{\diff_B(F)+\norm{F-V}_2^2}-o_*(r)
+ \ge\av{\diff_{B+c}(V)}-o_*(r).
+\end{equation}
+The last step minimizes $m|x|^2+|x-y|^2$ at each frequency, giving $m|y|^2/(1+m)$, and $m_B/(1+m_B)=m_{B+c}$.
+
+Restrict \eqref{levy} to $0<z<N$ and to vertical segments within the central rectangle from its bottom up to a top height $h$ sampled as in Section~\ref{ends}. For binary endpoints the squared difference is at least $b[V(x)-V(x+ze_2)]$. Integration from the bottom up to $h-z$ cancels all but the bottom and top intervals of length $z$. Since $|b-V|\le2|b-F|$ and $V\le2F$ there, the averaged lower bound after horizontal integration is $(2r-4w)b^2 z-o_*(r)$ uniformly for $z<N$. Use integrability of $L_{B+c}$, take the window and taper limits, then let $N\to\infty$. By \eqref{tap} and \eqref{complete},
+\[
+             \liminf S_X\ge\frac{b^2}{2\pi a}\int_0^\infty m_{B+c}(k)k^{-2}\dd k .
+\]
+Write $J=B+c$. In the integrand use
+$(1+Jk^\alpha+Dk^{2-\alpha})^{-1}\ge(1+Jk^\alpha)^{-1}-Dk^{2-\alpha}(1+Jk^\alpha)^{-2}$.
+Substitution $t=Jk^\alpha$ in the resulting integrals of $k^{\alpha-2}/(1+Jk^\alpha)$ and $1/(1+Jk^\alpha)^2$ gives
+\begin{equation}\label{longsurface}
+ \liminf S_X\ge
+ \frac{b^2c}{2\pi a}\left[\frac{\pi J^{(1-\alpha)/\alpha}}{\alpha\sin(\pi/\alpha)}
+        -\frac{D\Gamma(1/\alpha)\Gamma(2-1/\alpha)}{\alpha J^{1/\alpha}}\right].
+\end{equation}
+
+\subsection{Rigid contact and conclusion}
+Use the competitor $X_-\cup(g\A\cap F_s(d_0))$ of Section~\ref{join} with $d_0=0.645$. This gap allows some repulsive contacts. Translation averaging gives the cross sum
+$\rho\sum_{x\in X_-}\int_{F_s(d_0)} U_n(z-x)\dd z$.
+For interaction lengths bounded by $N$ the ends have cost $O_N(w+1)$ and the central lower strip has limiting intensity $\rho$ by Lemma~\ref{typ}. At displacement $z$ from a lower to an upper endpoint the allowable depths below the cut form an interval of length $(z_2-d_0)_+$. The integrand is bounded because $d_0>0$, and the tail is $O(rN^{3-n})$. Hence the negative of the mean cross sum divided by $2r$ tends to
+\begin{align*}
+ A(d_0)&=-\rho^2\int_{z_2>d_0}(z_2-d_0)U_n(z)\dd z\\
+ &=\rho^2\left[\frac{l_n B_n d_0^{3-n}}{(n-2)(n-3)}
+                  -\frac{p_n B_{12} d_0^{-9}}{90}\right],\qquad
+ B_j=\frac{\sqrt\pi\,\Gamma((j-1)/2)}{\Gamma(j/2)}.
+\end{align*}
+Here integration of $|z|^{-j}$ in the horizontal coordinate gives $B_j z_2^{1-j}$. By \eqref{lowercut} and \eqref{uppercut},
+\begin{equation}\label{longcost}
+                  \limsup C_X\le \frac{(i_*+\bar i)/2-A(d_0)}a .
+\end{equation}
+Appendix~\ref{rangecheck} verifies that \eqref{longsurface} minus \eqref{longcost} exceeds $0.0646$ throughout the interval. As before \eqref{compare} and \eqref{window} give \eqref{goals}. Theorem~\ref{red} now proves Theorem~\ref{main} for all the stated exponents.
+
+
+\appendix
+\section{Numerical proof and the sharp minorant}\label{minor}
+The accompanying repository contains the sources and data for all numerical comparisons used in the new proof. From its root run
+\begin{center}\code{python -B verify.py}\end{center}
+with Python 3.11, \code{python-flint} 0.9.0 and a C++17 compiler \code{g++} supporting \code{\_\_int128}. The script stops on any failed check. Output ends with \code{ALL VERIFICATIONS PASSED}. Paths below are relative to \code{verification/}. The five calculations are as follows.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Program & Inequalities checked\\\midrule
+\code{joining/verify.py} & \eqref{periodcost}--\eqref{upper}, including the integer strip energies\\
+\code{surface/verify\_spectrum.py} & \eqref{diag} at zero and \eqref{spectral} for all frequencies\\
+\code{surface/verify\_pairs.py} & \eqref{diag} and \eqref{pair} for all distances\\
+\code{range/verify\_spectrum.py} & \eqref{radcheck} for the radial kernels\\
+\code{range/verify\_range.py} & Lemma~\ref{low} and the difference of \eqref{longsurface}, \eqref{longcost}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Three programs need the minorant. Each first runs \code{verify\_pair.py} in the \code{minorant} directory with the supplied file \code{lennard\_jones.json}. Both surface programs use \code{verify\_weights.py} to recompute the displacement integrals. The decimal data specify rationals. Computations use exact integers and rationals, or Arb balls with outward error bounds. An interval comparison must hold for the whole ball. Precision is 200 bits for the minorant and radial spectrum, 288 for the new surface calculations, 120 for the joining calculation and 112 for the exponent intervals. The theorem invoked for $3<n\le3.03$ and the general existence and local estimates of Theorem~\ref{bulk} are prior results.
+
+\subsection{Which exact function is enclosed?}
+We state the interpolation input in the form needed for reuse, including the error bounds. This is the construction of \cite[\S\S3.1--3.5, Proposition 4.2 and Eq.~(4.1)]{SH}. Let $\kappa=2\pi/\sqrt3$, $\lambda=2\pi/5$, $h_0=\sqrt3/2$. Put
+\[
+ w(\tau)=a^{-12}\tau^5/120-a^{-6}\tau^2,\quad
+ V_L(s)=\int_0^\kappa w(\tau)e^{-\tau s}\dd\tau,\quad
+ G_L(y)=\int_0^\kappa w(\tau)\frac{\kappa}{\tau}e^{-\kappa^2 y/\tau}\dd\tau .
+\]
+Write $T_1(s)=e^{\lambda s}(a^{-12}s^{-6}-2a^{-6}s^{-3}-V_L(s))$ and $T_2(y)=-e^{\lambda y}G_L(y)$. Take $\mathcal N$ to be the positive integers with residues in $\mathcal I=\{0,1,3,4,7,9\}$ modulo 12. For a list $\mathfrak a=(C;(c_n,d_n)_{n\in\mathcal N\cup\{0\}})$ with finite coefficient sum $\|\mathfrak a\|=\sum(|c_n|+|d_n|)$, form
+\[
+ \Pi(s)=\prod_{r\in\mathcal I}\left(2\sin\frac{\pi(s-r)}{12}\right)^2,\qquad
+ p_{\mathfrak a}(s)=\Pi(s)\left[C+\sum_n
+        \left(\frac{c_n}{(s-n)^2}+\frac{d_n}{s-n}\right)\right].
+\]
+Removable values are filled in. Define $\mathcal Kp$ by the Fourier pair
+\[
+ \int_{\R^2}e^{-\lambda h_0|x|^2}p(h_0|x|^2)e^{-2\pi i x\cdot\xi}\dd x
+            =e^{-\lambda h_0|\xi|^2}(\mathcal Kp)(h_0|\xi|^2).
+\]
+For two lists put $H_i=p_{\mathfrak a_i}+\mathcal Kp_{\mathfrak a_{3-i}}$,
+$F_1=T_1-H_1$, $F_2=H_2-T_2$. Fix the triples $(c_0,d_0,C)$ to be
+$(19/10,8,-1/2)$ and $(4,-39/10,1/2)$. There is a unique pair of summable remaining lists for which $F_i(n)=F_i'(n)=0$ for every $n\in\mathcal N$. For that solution $F_2(0)=0$, and both $F_i$ are positive off $\mathcal N$ on $(0,\infty)$. The minorant of Theorem~\ref{bulk} used here has
+\begin{equation}\label{exact}
+ \slack(x)=e^{-\lambda s}F_1(s),\quad H(k)=h_0 e^{-\lambda y}F_2(y),
+ \qquad s=|x|^2,\quad y=|k|^2/\K^2 .
+\end{equation}
+The factor $h_0$ results from the change from the unit-area Fourier pair to lattice units.
+
+\subsection{From the coefficient file to Taylor bounds}
+We use the following bounds from \cite[Lemmas 3.1--3.3, Proposition 3.4 and \S4.1--4.3]{SH}. Write $\Pi(n+u)=\omega_n u^2(1+\gamma_n u+O(u^2))$. The map
+\[
+ (Jf)_n=(f(n), f'(n)-\gamma_nf(n))/\omega_n,\qquad n\in\mathcal N,
+\]
+takes $p_{\mathfrak a}$ to the positive-index coefficients. The map from those coefficients with zero fixed data to $-J\mathcal Kp$ has $\ell^1$ norm less than 4000. For any list with norm at most $w$ and $|C|\le c$, the tail norm of $J\mathcal Kp$ from index $r>0$ is at most
+\[
+ \Upsilon_r(w,c)=800(w+c)\frac{e^{-0.70r}}{1-e^{-0.70}}
+       +5.3(2.54w/r+2c)\frac{e^{-0.187r}}{1-e^{-0.187}}.
+\]
+The coupled equations for the two lists have identity diagonal and the negatives of the indicated map off diagonal. The block through index 168 is invertible with inverse norm at most $N_*=33.95$. For residual norms $r_F,r_T$ on and beyond the block the sum of the two list errors is bounded by
+\[
+ u_T+N_*(r_F+4000u_T),\qquad
+ u_T=\frac{r_T+\delta_*N_*r_F}{1-\delta_*(1+4000N_*)},
+ \qquad\delta_*=\Upsilon_{169}(1,0)\le8.8\cdot10^{-15}.
+\]
+The checker reads the finite reference lists as exact binary rationals and recomputes the finite inverse bound and the residuals including the tail. Here $r_F<5.0\cdot10^{-14}$ and $r_T<1.43\cdot10^{-12}$, giving total error $\Delta<1.95\cdot10^{-7}$.
+
+The computation uses the following integral representation. Expand $\Pi(s)=\sum_{l=-6}^6 p_l e^{\pi i t_l s}$, $t_l=l/6$. Then $p_{\mathfrak a}$ is the real part of the integral of $e^{\pi its}$ against a measure on $[0,1]$ with atoms $p_0C$ at zero and $2p_l C$ at $t_l$, $1\le l\le6$. On $(t_{j-1},t_j)$ its density is
+\[
+ 2\pi\sum_n e^{-\pi i tn}\sum_{l=j}^6
+            (-\pi c_n(t_l-t)+i d_n)p_l e^{\pi i t_l n}.
+\]
+The variation is at most $V=36\|\mathfrak a\|+25|C|$. For $\mathcal Kp$ replace the exponential by $\Lambda(t)e^{\pi i z(t)s}$, where
+\[
+ z(t)=-\frac{4/3}{t+2i/5}-2i/5,\qquad \Lambda(t)=\frac{i}{h_0(t+2i/5)}.
+\]
+In particular the derivatives of order $j$ of the two functions on $s\ge0$ are bounded by $\pi^j V$ and $3(3\pi)^j V$, respectively. Each reference integral uses 150-point Gauss--Legendre quadrature on each sixth. On the complex disc of radius $1/6$ around its midpoint, $|\Lambda|<5$, $|z|<6.2$, $\operatorname{Im}z>-0.081$. The density bound follows by absolute summation with $|e^{-\pi i tn}|\le e^{\pi n/6}$. A supremum $M$ for the integrand on this disc gives quadrature error at most $M 2^{-299}/3$ on the sixth, by Taylor truncation at degree 299, exactness and positive weights. The atoms are evaluated separately.
+
+The order-$j$ Taylor coefficients of $H_i$ have, in addition to the quadrature error, an enlargement of $36\Delta(\pi^j+3(3\pi)^j)/j!$. On a cell of radius $r_0$, with degree $k=24$ and derivative order $d=0,2$, set $m=k+1-d$. The error for the differentiated polynomial is bounded by
+\[
+ R_{i,d}=\frac{\pi^d(\pi r_0)^m V_i+
+                  3(3\pi)^d(3\pi r_0)^m V_{3-i}}
+                 {m!(1-3\pi r_0/(m+1))},
+\]
+where $V_i$ uses the reference norm plus $\Delta$. This sums the derivative bounds and the denominator is checked positive. The targets use a bound $R_T$ on the Taylor remainder obtained from the supremum of the absolute $(k+1)$st derivative times $r_0^{k+1}/(k+1)!$. For $T_1$ the incomplete gamma expansion gives an exponential times inverse powers. For $T_2$ use $E_p(x)=\int_1^\infty e^{-xu}u^{-p}\dd u$, $E_p'=-E_{p-1}$ in $G_L$. Bound inverse powers and $E_p$ at the left endpoint and exponentials at their larger end. Thus the value error is $R_T+R_{i,0}$. At a double zero at the center, remove the first two coefficients. The error for the quotient by the squared distance to the center is
+\begin{equation}\label{divided}
+             \tfrac12\left(k(k+1)R_T/r_0^2+R_{i,2}\right),
+\end{equation}
+by integrating the second derivative twice. These bounds require a positive left endpoint and the indicated geometric ratio, both checked also on the enlarged cell $1\pm0.13$.
+
+For $0\le y\le y_1$ use $F_2(0)=0$ and bound $F_2'$ from below. For $H_2'$ subtract from its constant term the sum of absolute higher terms at $y_1$, with the analogous derivative tail. In $G_L'+\lambda G_L$ use $E_p(\kappa y_1)$ for positive coefficients and $E_p(0)=1/(p-1)$ for negative ones. Multiply a negative lower bound by $e^{\lambda y_1}$, a nonnegative one by one. Adding to the lower bound for $H_2'$ gives the routine \code{origin\_bound}. The two values of $y_1$ below are smaller than the one in the original sign proof.
+
+
+\section{Explicit kernels for the surface inequality}\label{kernels}
+We return to the notation of Section~\ref{surface}. In these appendices $R$ denotes a radial variable and $J_n$ is the Bessel function of the first kind.
+
+\subsection{Two radial transforms}
+Let $j_n(z)=J_n(z)/z^n$ with its limiting value at zero, $g_n=j_n+6j_{n+1}$, $N_p=1/3+3/4+9/20=23/15$ and $A=16\pi/(3N_p)$. Then
+\begin{equation}\label{density}
+                 g_n'=-z g_{n+1},\qquad \psi(x)=A g_2(D|x|)^2 .
+\end{equation}
+Indeed the squared norm of the frequency profile is $\pi D^2 N_p$. Transform it using $\int_0^1(1-u^2)^i J_0(zu)u\dd u=2^i i! j_{i+1}(z)$, obtained by integrating the series. Squaring and normalizing gives \eqref{density}.
+
+For $0\le t\le1$, put $z=\sqrt{1-t^2}$. Direct integration gives
+\begin{equation}\label{P}
+ \begin{split}
+ \pi P(t)={}&(2-270t^2/23+720t^4/23)\arccos t\\
+ &+(2t-398t^3/69-8108t^5/345+752t^7/115-96t^9/115)z .
+ \end{split}
+\end{equation}
+To check the coefficients take the first quadrant of the intersection of unit discs centered at $(\pm t,0)$. With $u=x_1+t$, $v=1-u^2-x_2^2$ the two profiles are $v+\tfrac32 v^2$ and the same polynomial at $v+4t(u-t)$. Integrate each $v^j$ in $x_2$ to get $(1-u^2)^{j+1/2}\prod_{i=1}^j2i/(2i+1)$. For $I_j^*=\int_t^1(1-u^2)^{j+1/2}\dd u$ use
+\[
+ I_0^*=(\arccos t-tz)/2,\qquad
+ I_j^*=\frac{(2j+1)I_{j-1}^*-tz^{2j+1}}{2j+2}.
+\]
+Including a factor $u$ or $u^2$ gives $z^{2j+3}/(2j+3)$ or $I_j^*-I_{j+1}^*$, respectively. Multiplying by $4/(\pi N_p)$ gives \eqref{P}.
+
+We also need the transform pair
+\begin{equation}\label{Q}
+ Q(t)=\frac2\pi[(1+2t^2)\arccos t-3tz],\qquad
+ q(R)=\frac{J_1(DR)^2-J_0(DR)J_2(DR)}{\pi R^2}.
+\end{equation}
+Both $P,Q$ are zero for $t>1$. To see \eqref{Q}, the normalized autocorrelation of a disc of radius $sD$ is $2(\arccos v-v\sqrt{1-v^2})/\pi$ for $v=t/s\le1$, zero otherwise. Its inverse transform is $J_1(sDR)^2/(\pi R^2)$. Average these formulas with $2s\dd s$ on $(0,1)$. Integration by parts gives $Q$, and the Bessel recurrence gives $q$ by differentiation of the resulting primitive. In particular $q\ge0$ and $q(0)=\pi/6$.
+
+\subsection{Angular terms and the data file}
+Write $u=5t/8$, $W=(1-u^2)^5$. For $0\le l\le3$ and vectors of length 16 define
+\[
+ T_l[v](t)=u^l\sum_{n=0}^{15}v_n
+   \sum_{h=0}^n\binom{n+5}h\binom{n+l}{n-h}u^{2h}(u^2-1)^{n-h}.
+\]
+Use $WT_l[v]$ up to $t=8/5$ and zero beyond. Inverting with angular factor $\cos(l\phi)$ gives $i^l\cos(l\varphi)$ times
+\begin{equation}\label{hankel}
+ D_l[v](R)=\frac{16}{\pi L^4 R^6}
+        \sum_{n=0}^{15}v_n(-1)^n\frac{(n+5)!}{n!}J_{6+l+2n}(LR),
+\end{equation}
+where both angles are measured from the vertical. Indeed the inner polynomial is $P_n^{(5,l)}(2u^2-1)$. With $s=u^2$ its Rodrigues identity is
+\[
+ s^l(1-s)^5P_n^{(5,l)}(2s-1)=\frac{(-1)^n}{n!}
+             \left(\frac d{ds}\right)^n[s^{l+n}(1-s)^{5+n}].
+\]
+Integrate by parts $n$ times in the radial integral, using
+$\partial_s[s^{-l/2}J_l(z\sqrt s)]=-(z/2)s^{-(l+1)/2}J_{l+1}(z\sqrt s)$.
+Boundary terms vanish. Integrating the remaining series by the beta integral gives
+$(-1)^n2^5(n+5)!J_{6+l+2n}(z)/(n!z^6)$ at $z=LR$ before the factor $L^2/(2\pi)$. Thus $D_0[v](0)=L^2v_0/(24\pi)$ and the other orders vanish there.
+
+The first two entries of \code{surface/witness.json} are vectors $b_0,g_0$. Each of the three successive groups is $(u_j,z_j,f_j,e_j,h_j)$, with $f_j$ scalar. Define the radial functions
+\begin{align*}
+ B&=WT_0[b_0],& G&=WT_2[g_0],&
+ A_j&=WT_0[u_j]+f_j Q,\\
+ Z_j&=WT_1[z_j],& E_j&=WT_2[e_j],& J_j^*&=WT_3[h_j].
+\end{align*}
+For $\xi=k_2/|k|$ the multipliers are
+\begin{align}
+ \widehat\ell_j(k)&=A_j+(2\xi^2-1)E_j+
+                  i[\xi Z_j+(4\xi^3-3\xi)J_j^*],\notag\\
+ \widehat b(k)&=B+(2\xi^2-1)G.\label{mult}
+\end{align}
+At zero use continuity. To impose the equalities exactly, override six entries per group. First set $(u_j)_0$ by $D_0[u_j](0)+\pi f_j/6=d$. Solve for $(u_j)_1,(u_j)_2$ by $T_0[u_j](0)=1-f_j$ and $T_0[u_j](1)=0$. Set the initial entries of $z_j,e_j,h_j$ by requiring the corresponding $T_l$ to vanish at 1. The routine \code{witness} checks nonsingularity, $0<f_j<1$ and $0<CL^2(b_0)_0/(24\pi)<d$. This proves the diagonal assertions in \eqref{diag}, and makes $\widehat\ell_j(0)=1$ and the zero on $t=1$ identities.
+
+\subsection{Mass and moments of the displacements}\label{weights}
+Write $R=|y|$, $z=DR$ and take $\phi$ from the vertical. Differentiating \eqref{density} gives the radial marginal and conditional angular law of $m(y)\dd y$ as
+\begin{equation}\label{marginal}
+ \dd\gamma=\frac{4A}{D} z^2 |g_2(z)g_3(z)|\dd z,\qquad
+                    \tfrac12|\cos\phi|\dd\phi
+               \quad\text{on one semicircle}.
+\end{equation}
+Use the upper semicircle for $g_2g_3>0$ and the lower one for $g_2g_3<0$. The vertical and horizontal second moments of direction are $2/3$ and $1/3$, with mixed moment zero.
+
+\paragraph{Signs through $R=4$.}
+For $n=3,4$ let $Y=\sqrt z J_n(z)$, $p_n=1-(n^2-1/4)/z^2$. Then $Y''+p_nY=0$. The gap between consecutive zeros, including the first gap from zero, exceeds $\pi$, by $\int Y'^2=\int p_nY^2<\int Y^2$ and the interval Poincar\'e inequality. Positive zeros are simple. The code brackets roots by opposite endpoint signs on intervals of width $0.1$ with the following left endpoints.
+\begin{center}\small
+\begin{tabular}{@{}crr@{}}\toprule
+$n$ & $J_n$ & $g_{n-1}$\\\midrule
+3 & $6.3,\ 9.7,\ 13.0$ & $5.7,\ 8.9,\ 12.0$\\
+4 & $7.5,\ 11.0,\ 14.3$ & $6.9,\ 10.2,\ 13.3$\\\bottomrule
+\end{tabular}
+\end{center}
+The first bracketed $J_n$ root is below $3\pi$, and its left endpoint has the initial positive sign. At most one earlier zero is possible by spacing, and the sign excludes it. The other gaps between bracketed roots are below $2\pi$, and the last root is within $\pi$ of $4D$.
+
+On each continuity interval $w=zJ_{n-1}/J_n$ satisfies $zw'=2nw-w^2-z^2$. Thus it can cross $-6$ only downwards. Consecutive Bessel orders have no common positive zero by the recurrence and uniqueness for the differential equation. The checker bisects the brackets 200 times, verifies one $g_{n-1}$ root before each $J_n$ root and after the preceding one, and verifies $w(4D)>-6$. This accounts for every change of sign. In particular $\psi$ is decreasing on the first two displacement intervals, and values at their right endpoints give the required $q_0,q_1$.
+
+\paragraph{Moments.}
+Compute $m_{j,l}=\int_{R\in I_j,\,R\le4}(2z)^l\dd\gamma$ for $0\le l\le121$. In
+\[
+ j_n(z)=\sum_{i\ge0}\frac{(-1)^i z^{2i}}{2^{n+2i} i!(i+n)!}
+\]
+use $i\le100$. At $4D$ the last absolute term is below $10^{-100}$ and subsequent ratios are below $1/100$. The bound $|j_n(z)|\le1/(2^n n!)$ follows by integrating $e^{izs}$ against $(1-s^2)^{n-1/2}\dd s$ on $[-1,1]$ and comparing the series at zero. Thus the product error in $g_2g_3$ is below $10^{-98}$. Integrate the polynomial term by term between the enclosed zeros with alternating signs, adding error $4A(4D)^3(8D)^l10^{-98}/D$. The three zeroth moments through 4 are approximately $0.129553,0.342980,0.372099$.
+
+\paragraph{The rest of the measure.}
+We use
+\begin{equation}\label{momenttails}
+ \int_{R>4}\dd\gamma<m_0^+=0.000345,\qquad
+ \int_{R>4}R^2\dd\gamma<m_2^+=0.0149 .
+\end{equation}
+For $1\le n\le5$ the function $p_n$ is positive increasing on $[4D,\infty)$, so $U_n^*=Y^2+Y'^2/p_n$ is decreasing, since its derivative is $-p_n'Y'^2/p_n^2$. Direct evaluation gives $U_n^*(4D)<0.81$. Thus $|J_n|\le0.9/\sqrt z$, with the same derivative bound for orders two through four by $2J_n'=J_{n-1}-J_{n+1}$. This proves the decay used in Section~\ref{ends}, also for its radial kernel with the different fixed scale.
+
+Set $b_n=J_n+6J_{n+1}/z$. On $4\le R\le96$ use steps of $1/512$ and evaluate $b_2,b_3$ at midpoints. For a $z$ interval of radius $\Delta$ and left endpoint $l$ the error is at most $0.9\Delta(1+6/l+6/l^2)/\sqrt l$. Use upper bounds in $\dd\gamma=4A|b_2 b_3|z^{-3}\dd R$, multiplying by the upper endpoint squared for the second moment. Beyond $Z=96D$ use $\sqrt z J_3=5Y/(2z)-Y'$ for $n=2$, and $|YY'|\le U_2^*/2$. Thus
+\[
+ z|b_2b_3|\le U_2^*(Z)(1/2+5/(2Z))+12/Z+36/Z^2=:F_* .
+\]
+The two remaining integrals are bounded by $4AF_* /(3DZ^3)$ and $4AF_* /(D^3Z)$. Including the finite portion gives upper bounds $0.000324$ and $0.01489957$, respectively.
+
+\subsection{Dependence on direction}
+Let $x=\xi^2$, and let the integral subscript $j$ restrict $|y|$ to $I_j$. Put
+\[
+ D_j(t,x)=\int_j m(y)(1-\cos(k\cdot y))\dd y,\qquad
+ \int_j m(y)\sin(k\cdot y)\dd y=\xi S_j(t).
+\]
+Here $D_j(t,x)$ has two scalar arguments, in contrast to the inverse transforms $D_l[v]$ in \eqref{hankel}. For the sine integral on the upper semicircle, inversion extends it to a full circle with weight $\cos\phi/4$. Differentiating the circle integral for $J_0$ gives the conditional mean $\xi(\pi/2)J_1(2zt)$, with opposite sign for the lower semicircle. Hence for $j=0,1$,
+\[
+ \frac{S_j(t)}t=\sum_{l=0}^{60}
+  \frac{(-1)^l\pi m_{j,2l+1}t^{2l}}{2^{2l+2}l!(l+1)!}+\epsilon_j,
+ \qquad |\epsilon_j|\le(2D)^{122}/122!<10^{-30}\quad(t\le1).
+\]
+The remainder follows from the vertical sine Taylor formula through degree 121. For the last interval use the exact identity
+\begin{equation}\label{sine}
+          S_2(t)/t=\K P(t)/2-S_0(t)/t-S_1(t)/t.
+\end{equation}
+Indeed the odd part of $m$ is $-\partial_2\psi/2$, and integration by parts includes the entire tail.
+
+The absolute horizontal projection $s$ of the direction is uniform on $[0,1]$ under \eqref{marginal}. The conditional cosine average is
+\[
+ \int_0^1\cos(2zt\sqrt{x(1-s^2)})\cos(2zt s\sqrt{1-x})\dd s .
+\]
+Put
+\[
+ p_l(x)=(-1)^l\sum_{i+j'=l}\frac{x^i(1-x)^{j'}}{(2i)!(2j')!}
+       \frac1{2j'+1}\prod_{h=1}^i\frac{2h}{2j'+2h+1}.
+\]
+The last two factors integrate $s^{2j'}(1-s^2)^i$. The portion through $R=4$ of $D_j/t^2$ is
+\begin{equation}\label{cosine}
+       -\sum_{l=1}^{60}m_{j,2l}p_l(x)t^{2l-2}+\epsilon'_j,\qquad
+       |\epsilon'_j|\le(8D)^{122}/122!<10^{-20}.
+\end{equation}
+For the error expand the original cosine of the full projection through degree 121 and use $m_{j,0}<1$. We use these expressions up to $t=0.99$, by continuity at zero. Only $D_2$ has a tail. By \eqref{momenttails} and $1-\cos u\le\min(2,u^2/2)$ its contribution to $D_2$ is bounded by $m_2^+\K^2t^2(1+x)/6$ for $t\le0.0514$ and by $2m_0^+$ above this threshold.
+
+
+\section{Verification in frequency space}\label{freq}
+This appendix proves \eqref{spectral}. Suppress the common factor $W$ in the polynomial terms of \eqref{mult} by writing
+\begin{align*}
+ a_j&=T_0[u_j]+(2x-1)T_2[e_j],&
+ z_j^*&=T_1[z_j]+(4x-3)T_3[h_j],\\
+ b_*&=T_0[b_0]+(2x-1)T_2[g_0],&
+ \mathcal A_j&=Wa_j+f_jQ,\qquad \mathcal Z_j=Wz_j^* .
+\end{align*}
+Thus $\widehat\ell_j=\mathcal A_j+i\xi\mathcal Z_j$ and $\widehat b=Wb_*$. Each real coefficient is affine in $x$. The code verifies positivity of $b_*$ at both ends of the $x$ interval throughout $0\le t\le8/5$. The left side of \eqref{spectral} is exactly
+\begin{equation}\label{sq}
+       \sum_j\left\{M_j[(\mathcal A_j-P)^2+x\mathcal Z_j^2]
+                       +2P[\mathcal A_jD_j-x\mathcal Z_j S_j]\right\}.
+\end{equation}
+Use $\overline M_j=m_{j,0}+\one_{j=2}m_0^+$ in place of $M_j$ in nonnegative square terms.
+
+\subsection{The angular polynomial for \texorpdfstring{$t\le0.99$}{low frequencies}}
+Substitute \eqref{sine} and \eqref{cosine} into \eqref{sq}, including errors. For the tail of $D_2$ multiply its upper bound by $2P\mathcal A_2$. This is valid since $P\ge0$ by definition and the program checks $\mathcal A_2>0$ at $x=0,1$. Subtract the result from $HWb_*$. Terms involving the polynomial in \eqref{cosine} have degree at most 61 in $x$ and the rest have degree at most three.
+
+Use $B_{i,n}(x)=\binom ni x^i(1-x)^{n-i}$. These Bernstein polynomials are nonnegative and sum to one. The coefficients of $x^h$ are $\binom ih/\binom nh$, interpreted as zero for $i<h$. First convert \eqref{cosine} to degree 60. To multiply by $v_0(1-x)+v_1x$ add the coefficient of index $l$, multiplied respectively by $(61-l)v_0/61$ and $(l+1)v_1/61$, to indices $l,l+1$ in degree 61. Add the uniform remainder to every coefficient before this multiplication. Elevate the cubic part directly to degree 61. The checker proves positivity of all 62 coefficients, which is sufficient even if an error ball has a different realization at each $t,x$.
+
+On the first block $[0,3/256]$ divide by $t^2$ before comparing. The exact constant terms of $\mathcal A_j-P$ and $\mathcal Z_j$ vanish, so delete them and divide by $t$. The expansions of $D_j/t^2$ and $S_j/t$ are already regular. Use the origin bound of Appendix~\ref{minor} with $y_1=9/65536$ for $H/t^2$.
+
+\subsection{The first reciprocal shell and the outer endpoint}
+On $0.99\le t<1$ we use
+\begin{equation}\label{endpoint}
+              P(t)\le6(1-t)^{7/2},\qquad Q(t)\le1.05(1-t)^{5/2}.
+\end{equation}
+The lens of the two unit discs has area at most $4\sqrt2(1-t)^{3/2}$. The mean of their two values of $1-r^2$ is at most $1-t^2$. By the arithmetic-geometric mean inequality applied to the two linear and the two remaining factors, the product of profiles is at most $(1-t^2)^2(1+3(1-t^2)/2)^2$. Divide by $\pi N_p$. For $Q$ the normalized disc overlap is
+$(4/\pi)\int_v^1\sqrt{1-u^2}\dd u\le(8\sqrt2/(3\pi))(1-v)^{3/2}$.
+Average with $v=t/s$ as in \eqref{Q} and use $s^{-1/2}\le1/\sqrt{0.99}$.
+
+Write $\widetilde a_j=a_j/(t-1)$ and $\widetilde z_j=z_j^*/(t-1)$ by polynomial division, exact by the imposed zeros. Set $p^+=6(0.01)^{5/2}$, $q^+=1.05(0.01)^{3/2}$ and $e_j^+=p^++f_jq^+$. Divide \eqref{spectral} by $W(t-1)^2$ on $[0.99,1)$. The upper bound on the left is
+\begin{equation}\label{shellcheck}
+ \sum_j\overline M_j
+ \left[ W(\widetilde a_j^2+x\widetilde z_j^2)
+        +2|\widetilde a_j| e_j^+
+        +\frac{(e_j^+)^2}{\min W}+2|\widetilde z_j|p^+\right].
+\end{equation}
+Indeed the perturbation $(f_jQ-e^{ik\cdot y}P)/(t-1)$ has modulus at most $e_j^+$ and imaginary part of magnitude at most $p^+$. Take absolute bounds separately for the constant and linear coefficients of the quotients in the cross terms. Use the minimum of $W$ over this interval. The right side is $Hb_* /(t-1)^2$. For $1<t\le1.06$ keep just the first term of \eqref{shellcheck}, since $P=Q=0$. For $1.06\le t<8/5$ divide only by $W$, so the first term gains a factor $(t-1)^2$ and the right side is $Hb_*$. The same Bernstein test applies. At $t=1$ both sides vanish, and for $t\ge8/5$ all new multipliers vanish.
+
+\subsection{Enclosing the coefficients as functions of radius}
+On $0.94\le t\le1.06$ use \eqref{exact} with the Taylor polynomial of $F_2$ at $y=1$ on $1\pm0.13$. Divide out $(y-1)^2$ with \eqref{divided} and put back $(y-1)^2$ or $(t+1)^2$ as appropriate. On the other positive blocks use the center and radius of the interval for $y=t^2$.
+
+Write each block as $t=c+h u$, $|u|\le1$, using $c=0$, $h=3/256$ on the first one where only $u\ge0$ is needed. On the blocks using \eqref{P}, \eqref{Q}, expand to degree 37 with $16h<1-c$. On $|t-c|\le(1-c)/2$ we have $|t|<1$, $|\sqrt{1-t^2}|\le2$ and $|\arccos t|\le\pi$ by the positive series for $\arcsin$. Thus 4000 bounds both functions there, their combinations in $\mathcal A_j-P$ involving $P,Q$, and $\K P/2$. The geometric Cauchy remainder, even after division by $t$ on the first block, is at most
+$4000\cdot128\cdot8^{-38}\cdot8/7$. With the two sine errors it is below $10^{-26}$, the error used. Remove the center value from the exponential in \eqref{exact} by factoring it out. The remaining exponent has modulus below one, so degree 24 with error $3/25!$ suffices.
+
+For polynomial operations in $u$, the routine \code{cut} may transfer the sum of absolute coefficients of degrees 24 and higher to a symmetric error in the constant term. This is a pointwise enclosure for $|u|\le1$. Any cancellation needed for division is done first. To prove a sign, evaluate the polynomial on the interval and bisect if necessary, failing if still inconclusive at the resolution limit. After the initial block each width is at most $\min(1/64,t_{\rm left}/6)$ and below $0.99$ also at most $(1-t_{\rm left})/10$. Split at $0.0514,0.94,0.99,1,1.06$. The three ranges ending at $0.99,1,8/5$ use $90,1,39$ blocks. This proves \eqref{spectral}.
+
+\section{Verification in physical space}\label{pairs}
+Let $R=|x|$ and $v=x_2/R$. From \eqref{hankel} and the factors $i^l$,
+\begin{align}
+ \ell_j(x)&=D_0[u_j]+f_jq-vD_1[z_j]-(2v^2-1)D_2[e_j]+(4v^3-3v)D_3[h_j],\notag\\
+ b(x)&=D_0[b_0]-(2v^2-1)D_2[g_0],\label{real}
+\end{align}
+with all radial functions evaluated at $R$. In \eqref{pair} replace the masses by $\overline M_j$ and allow an independent worst direction in each interval.
+
+\paragraph{Small distances.}
+Write $d_{ln}$ for the coefficient of $R^{-6}J_{6+l+2n}(LR)$ in \eqref{hankel}, including the vector entry. For $0<R\le1/2$ the bound on $j_n$ gives
+\[
+ |D_l|\le\sum_n |d_{ln}|\,
+       \frac{(L/2)^{6+l+2n}\,2^{-l-2n}}{(6+l+2n)!}.
+\]
+Drop $f_jq\ge0$. In each maximum bound the even terms twice, the odd terms once, and $b$ with coefficient $c_j$, all in absolute value. Including the mass and weight factors gives less than $22.514$. The program compares directly with $(a/2)^{-12}-2(a/2)^{-6}+2e$, a lower bound for $\slack$ by monotonicity of the potential and $|h|\le-2e$.
+
+\paragraph{Large distances.}
+For $R\ge84$, $|D_l|\le R^{-6}\sum_n|d_{ln}|$. A lower bound for $q$ comes from $Y=\sqrt z J_0(z)$, $p=1+1/(4z^2)$. Now $p$ decreases, so $U^*=Y^2+Y'^2/p$ increases. Since $Y'=J_0/(2\sqrt z)-\sqrt z J_1$, the triangle inequality gives
+\[
+ z(1+1/(2z))^2(J_0^2+J_1^2)\ge U^*(1)\qquad(z\ge1).
+\]
+Using $J_1^2-J_0J_2=J_1^2+J_0^2-2J_0J_1/z$ at $z=DR$ yields
+\[
+ q(R)\ge\frac{\alpha_0}{R^3},\qquad
+ \alpha_0=\frac{(1-1/(84D))U^*(1)}{\pi D(1+1/(168D))^2}>0.05127 .
+\]
+With \eqref{real} these bounds give $\ell_j(x)\ge0$ and $\ell_j(x)+\ell_j(-x)\ge c_j b(x)$ by comparing the coefficients after multiplication by $R^6$ at $R=84$. The cost is therefore zero on this tail, proving also the remaining part of \eqref{diag}.
+
+\paragraph{Intermediate distances.}
+Multiply by $R^6$. Between $1/2$ and $9/4$ use blocks of width at most $\min(1/32,R_{\rm left}/10)$, and from $9/4$ to 84 at most $1/6$. For each $J_n(LR)$ or $J_n(DR)$ use degree 20 at the block center with
+\[
+ J_n^{(k)}(z)=2^{-k}\sum_{j=0}^k(-1)^j\binom kj J_{n-k+2j}(z),
+ \qquad J_{-l}=(-1)^l J_l .
+\]
+The circle integral gives $|J_l|\le1$, so each derivative has the same bound. The argument changes by less than one. Add an error of $1/21!$ per Bessel function, before products in $R^6q=R^4(J_1^2-J_0J_2)/\pi$.
+
+The function $R^6(\ell_j(x)+\ell_j(-x)-c_jb(x))$ is affine in $v^2$, so use the two endpoints. For $p(v)=R^6\ell_j(x)$, the cubic Bernstein coefficients after $v=2s-1$ are
+\[
+            p(-1),\quad p(-1)+2p'(-1)/3,\quad p(1)-2p'(1)/3,\quad p(1).
+\]
+Enclose the negatives of these on the current radial interval. Starting with their upper endpoints, subdivide at the midpoint by iterated neighboring half sums, which give the Bernstein coefficients on the two halves. The maximum is bounded by the largest coefficient. A branch may stop when the running bound dominates all coefficients. After depth 12 include every remaining coefficient in the maximum. The interval of $v$ already includes the reverse direction.
+
+Take the maximum of the single and double costs and zero for each $j$, multiply by $\overline M_jc_j$ and sum. Zero cost suffices everywhere. When $R\le9/4$ a positive cost may also be paid by the lower bound on $R^6\slack(x)$ from \eqref{exact}, with the original block endpoints squared for the $F_1$ cell. If the comparison fails, bisect the radial interval, reporting failure if the resolution limit is reached. Of the final intervals 1035 have zero cost and 1172 use $\slack$. This proves \eqref{pair} and completes Lemma~\ref{kern}.
+
+
+\section{Certificates for the interval of exponents}\label{rangecheck}
+
+\subsection{Radial spectrum}
+In \code{range/verify\_spectrum.py} put $y=k^2/\K^2$, $t=\sqrt y/v$ with $v,u,N_0$ from \eqref{radial}. To enclose the two disc autocorrelations, set
+\begin{align*}
+ z&=\sqrt{1-t^2},& A&=(\arccos t-tz)/2,& B'&=(3A-tz^3)/4,\\
+ C'&=(5B'-tz^5)/6,& E&=z^3/3-tA,& F'&=z^5/5-tB'.
+\end{align*}
+For $0\le t\le1$ integration in the same lens as in \eqref{P} gives
+\[
+ P=\frac{12}\pi(8C'/15+8tF'/3),\qquad
+ Q=\frac{4(A+u(4B'/3+4tE))/\pi+u^2P/3}{N_0}.
+\]
+Indeed $A,B',C'$ are the integrals from $t$ to 1 of $(1-x^2)^{j/2}$ for $j=1,3,5$, and $E,F'$ incorporate the factor $x-t$ in the first two.
+
+Near zero, $1-P\le6t^2$ by bounding the squared difference of translates by $(2t)^2\|\partial_1 p\|_2^2$ in unit disc coordinates, where $\|\partial_1p\|_2^2=\pi$ and $\|p\|_2^2=\pi/3$. Also
+\[
+                1-Q\le [4t/\pi+(16u+2u^2)t^2]/N_0 .
+\]
+The constant profile loses at most the width $2t$ times the diameter in overlap area. Each mixed term loses only a parabolic profile in an outer annulus of width $2t$, with integral at most $\pi(1-(1-2t)^2)^2/2\le8\pi t^2$ for $t<1/2$. The quadratic term uses the bound on $1-P$.
+
+For $0\le y\le1/16384$ put $t_0=1/(128v)$ and $L_0'=(4/\pi+(16u+2u^2)t_0)/N_0$. Then $L_0'>12t_0$ and $|Q-P^2|\le L_0't$, so
+\[
+ \mathcal R/k^2\le\frac{(L_0')^2+12}{(1-L_0't_0)(v\K)^2}<0.251 .
+\]
+The origin bound of Appendix~\ref{minor} on this interval gives $H_6/k^2>1.69744$ for $k>0$. This suffices at the origin by continuity. Up to $y=v^2$ use blocks of width $\min(y_{\rm left}/2,1/32)$ shortened at the endpoint. Use the 47 Taylor models of $F_2$ as in Appendix~\ref{minor} and interval Horner evaluation on subintervals. Enclose $P,Q$ by monotonicity at the two endpoints. At the last endpoint avoid division by zero using
+$\mathcal R=Q-2P^2+P^2/Q\le Q(1+(3N_0)^2)$.
+Check the third inequality of \eqref{radcheck} on every interval not proved entirely below $k=1.4$. Recursive bisection gives 230 successful subintervals. For larger $y$ use $H_6\ge0$. This proves \eqref{radcheck}.
+
+\subsection{Exponent intervals and the lattice cut}
+In \code{range/verify\_range.py} and in the joining calculation we evaluate
+\begin{equation}\label{zeta}
+ Z(j)=6\,\zeta(j/2)3^{-j/2}
+       [\zeta(j/2,1/3)-\zeta(j/2,2/3)],\qquad j>2 ,
+\end{equation}
+the triangular lattice sum formula \cite[\S2.1]{SH} with the Dirichlet series split into two progressions. Divide $[3.03,3.22]$ into intervals of width $10^{-3}$, then each into ten closed subintervals. All exponent-dependent quantities are enclosed on the subintervals. The choice of $B$ uses the left endpoint of the larger interval, so at the common endpoint $3.14$ both choices pass on their respective sides. For the comparison in Lemma~\ref{low} use $[0,0.15]$, $[0.15,1]$, $[1,1.4]$ in $k$, taking $k^{2-\alpha}$ at the right and $k^{2\alpha-2}$ at the left endpoint. Both factors of the product are positive. The other comparisons there use just $1.7$ and $c/B$.
+
+For $i_*$ in \eqref{cutsum} enumerate one of each opposite pair through radius $R_0=36$. Use the left endpoint of the larger exponent interval in the factor $|v|^{-n}$ for the attractive part. Bound the resulting nonnegative weighted sum of absolute projections on $[0,\pi/6]$ by its maximum on 21 equally spaced points times $\sec(\pi/240)$. Indeed a direction between two successive directions is a nonnegative combination of them with coefficient sum at most this secant. The triangle inequality gives the claim. For $\bar i$ use \eqref{zeta} without truncation.
+
+For completeness, the hexagonal-cell bound of \cite[\S19.6]{LT} in our units is as follows. Put $r_c=1/\sqrt3$, $R'=R_0-r_c$ and let $Y$ be uniform in the centered Voronoi hexagon. Integration over six congruent triangles gives $\E|Y|^2=5/36$ and symmetry gives covariance $(5/72)I$. For any unit vector $e'$ use convexity to obtain
+\[
+ |v+Y|^{-n}\ge |v|^{-n}
+         \left(1-\frac{nv\cdot Y}{|v|^2}-\frac{n|Y|^2}{2|v|^2}\right).
+\]
+Multiply by $|(v+Y)\cdot e'|$ and average. The leading projection average is at least $|v\cdot e'|$. For the linear term subtract the constant $|v\cdot e'|$ inside its average, then use
+$\E|v\cdot Y|\,|Y\cdot e'|\le5|v|/72$. For the last term bound the projection by $|v|+r_c$. Solve for the central weighted projection, sum over $|v|>R_0$, and drop the repulsive tail. In the error term use $|v|^{-n-1}\le(1+r_c/R_0)^{n+1}|v+Y|^{-n-1}$. Integrating outside $R'$ gives the upper bound
+\[
+ \frac{2\rho^2 l_n}{n-3}(R')^{3-n}
+ +\frac{\rho^2 l_n n}{2}\frac5{36}
+      (1+r_c/(2R_0))(1+r_c/R_0)^{n+1}\frac{2\pi(R')^{1-n}}{n-1}.
+\]
+Finally substitute $1.0025$ for $b$ in the positive lower bound \eqref{longsurface}. Subtract the upper bound \eqref{longcost} on each of the 1900 subintervals before taking the minimum. The least enclosed lower endpoint exceeds $0.06465115$. The comparison with the rational $0.0646$ is made separately on each subinterval.
+
+\begin{thebibliography}{HJLP}
+\small
+\bibitem[BLRW]{BLRW} L.~Bowen, R.~Lyons, C.~Radin and P.~Winkler,
+\emph{Fluid-solid transition in a hard-core system}, Phys. Rev. Lett. \textbf{96} (2006), 025701. \ax{cond-mat/0508405}.
+\bibitem[C]{Col} M.~Colbrook, \emph{The bulk energy of the planar Lennard--Jones potential}, 2026. \zen{23835694}.
+\bibitem[E]{Er} L.~Eriksson, \emph{The sharp stability constant for the planar Lennard-Jones potential}, 2026. \zen{25637665}.
+\bibitem[FC]{FC} FormalChem Collaboration, \emph{A complete variational theory of the two-dimensional untruncated Lennard--Jones $(12,6)$ potential: finite clusters, $O(\sqrt N)$ surface energy, and exact zero-gap crystallization in pure Lean 4}, version 4.0, 2026. \zen{25652216}. See also \href{https://aixiv.online/abs/2612.09675}{aiXiv:2612.09675}.
+\bibitem[FKS]{FKS} M.~Friedrich, L.~Kreutz and B.~Schmidt, \emph{Emergence of rigid polycrystals from atomistic systems with Heitmann--Radin sticky disk energy}, 2020. \ax{2006.01558}.
+\bibitem[GFS]{GFS} A.~Garroni, M.~Fortuna and E.~Spadaro, \emph{On the Read--Shockley energy for grain boundaries in poly-crystals}, 2023. \ax{2306.07742}.
+\bibitem[H1]{Kac} \emph{Density coexistence for hard spheres with a long-range attractive pair interaction}, contributed by Q.~He, 2026. \href{https://hexagonmath.org/2610.00734v1}{Hexagon 2610.00734v1}.
+\bibitem[H2]{HD} \emph{Orientational order in the hard-disk gas}, contributed by Q.~He, 2026. \href{https://hexagonmath.org/2612.01830v3}{Hexagon 2612.01830v3}.
+\bibitem[HJLP]{HJLP} Q.~He, I.~Jauslin, J.~L.~Lebowitz and R.~Peled,
+\emph{Liquid-vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential}, Comm. Math. Phys. \textbf{407} (2026), 240. \ax{2510.24825}.
+\bibitem[LMP]{LMP} J.~L.~Lebowitz, A.~Mazel and E.~Presutti, \emph{Liquid-vapor phase transitions for systems with finite-range interactions}, J. Statist. Phys. \textbf{94} (1999), 955--1025.
+\bibitem[PC]{PC} Physics Commons, \emph{Zero-temperature free-space crystallization in 2D across a continuous two-parameter Mie rectangle, Open Problem 8.4 benchmarks, and a non-power-law perturbation cone}, partial result for PC-6135, 2026. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/6981}{Issue 6981}.
+\bibitem[Q1]{orientation} J.~Qiu, \emph{Sharp orientation costs for planar crystals}, 2026. \zen{25407623}.
+\bibitem[Q2]{Qiu} J.~Qiu, \emph{Refined triangular grids and surface relaxation for planar Lennard--Jones crystals}, version 4, 2026. \zen{25635207}.
+\bibitem[QLLC]{QLLC} J.~Qiu, Y.~Li, W.~Li and H.~Chen, \emph{Single-crystal selection and the Wulff shape for the planar Lennard--Jones potential}, version 4, 2026. \zen{25434874}.
+\bibitem[R1]{Ruelle} D.~Ruelle, \emph{Superstable interactions in classical statistical mechanics}, Comm. Math. Phys. \textbf{18} (1970), 127--159.
+\bibitem[R2]{WR} D.~Ruelle, \emph{Existence of a phase transition in a continuous classical system}, Phys. Rev. Lett. \textbf{27} (1971), 1040--1041.
+\bibitem[ST]{ST} L.~Scardia and E.~G.~Tolotti, \emph{Read--Shockley formula for a general Bravais lattice in two dimensions}, 2026. \ax{2604.20287}.
+\bibitem[S]{LT} X.~Sun, \emph{Two-dimensional Lennard-Jones crystals at low temperature: harmonic free energy, equipartition, and the gas--solid transition}, 24 December 2026. \zen{25617052}.
+\bibitem[SH]{SH} X.~Sun and R.~Hu, \emph{Crystallization for two-dimensional Lennard-Jones type potentials: all exponents and positive temperature}, version 3, 25 December 2026. \zen{25646155}.
+\end{thebibliography}
+\end{document}
